@@ -1,0 +1,244 @@
+<style>
+    /* Full-screen AI Loader Overlay */
+    #ai-feed-loader {
+        position: fixed;
+        inset: 0;
+        background: rgba(255, 255, 255, 0.95);
+        z-index: 10000;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2rem;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease;
+        backdrop-filter: blur(8px);
+    }
+
+    [data-theme="dark"] #ai-feed-loader {
+        background: rgba(15, 23, 42, 0.95);
+    }
+
+    #ai-feed-loader.visible {
+        opacity: 1;
+        pointer-events: all;
+    }
+
+    /* AI Glow Container */
+    .ai-glow-container {
+        position: relative;
+        width: 100px;
+        height: 100px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .ai-glow-circle {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        background: conic-gradient(
+            from 0deg,
+            var(--brand-500),
+            #3b82f6,
+            #8b5cf6,
+            var(--brand-500)
+        );
+        animation: ai-spin 1.5s linear infinite;
+        filter: blur(12px);
+        opacity: 0.85;
+    }
+
+    .ai-glow-inner {
+        position: absolute;
+        inset: 4px;
+        border-radius: 50%;
+        background: var(--bg);
+        z-index: 1;
+    }
+
+    .ai-sparkle-icon {
+        position: relative;
+        z-index: 2;
+        color: var(--brand-500);
+        width: 40px;
+        height: 40px;
+        animation: ai-pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes ai-spin {
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+    @keyframes ai-pulse {
+        0%,
+        100% {
+            transform: scale(1);
+            opacity: 1;
+        }
+        50% {
+            transform: scale(0.85);
+            opacity: 0.6;
+        }
+    }
+
+    /* Text */
+    #ai-loader-text {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--ink-900);
+        letter-spacing: -0.02em;
+        text-align: center;
+        min-width: 320px;
+        transition: opacity 0.25s ease;
+    }
+</style>
+
+<div id="ai-feed-loader">
+    <div class="ai-glow-container">
+        <div class="ai-glow-circle"></div>
+        <div class="ai-glow-inner"></div>
+        <svg
+            class="ai-sparkle-icon"
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+        >
+            <path
+                d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275Z"
+            />
+            <path d="M5 3v4" />
+            <path d="M19 17v4" />
+            <path d="M3 5h4" />
+            <path d="M17 19h4" />
+        </svg>
+    </div>
+    <div id="ai-loader-text">Initializing AI...</div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const loader = document.getElementById("ai-feed-loader");
+        const textEl = document.getElementById("ai-loader-text");
+
+        // Only proceed if elements exist
+        if (!loader || !textEl) return;
+
+        let slowLoadTimeout = null;
+        let animationInterval = null;
+
+        function shouldIntercept(a, e) {
+            const href = a.getAttribute('href');
+            if (!href) return false;
+            if (href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('javascript:')) return false;
+            if (a.target === '_blank') return false;
+            if (a.dataset.url) return false;
+            if (a.classList.contains('interact-btn')) return false;
+            if (e.ctrlKey || e.metaKey || e.shiftKey) return false;
+            try {
+                const url = new URL(href, window.location.origin);
+                return url.origin === window.location.origin;
+            } catch { return false; }
+        }
+
+        // Add click listener globally
+        document.addEventListener("click", function (e) {
+            const a = e.target.closest("a[href]");
+            if (!a || !shouldIntercept(a, e)) return;
+
+            // Wait until other event listeners have fired to see if default was prevented
+            setTimeout(() => {
+                if (e.defaultPrevented) return;
+
+                clearTimeout(slowLoadTimeout);
+                clearInterval(animationInterval);
+
+                // Start a 2 second timer. If the server is slow and the page hasn't unloaded, we show the loader
+                slowLoadTimeout = setTimeout(() => {
+                    loader.classList.add("visible");
+
+                    const steps = [
+                        "Fetching data...",
+                        "Loading model...",
+                        "Training the model...",
+                        "Finding similar items...",
+                        "Ranking recommendations...",
+                        "Finalizing feed..."
+                    ];
+
+                    let stepIndex = 0;
+                    textEl.textContent = steps[stepIndex];
+                    textEl.style.opacity = "1";
+
+                    animationInterval = setInterval(() => {
+                        textEl.style.opacity = "0";
+                        setTimeout(() => {
+                            stepIndex++;
+                            if (stepIndex >= steps.length) {
+                                stepIndex = 0; // Loop if it takes exceptionally long
+                            }
+                            textEl.textContent = steps[stepIndex];
+                            textEl.style.opacity = "1";
+                        }, 250);
+                    }, 800);
+                }, 2000);
+            }, 0);
+        });
+
+        // Also handle form submissions
+        document.addEventListener('submit', function (e) {
+            const form = e.target.closest('form');
+            if (!form || form.dataset.noTransition) return;
+
+            setTimeout(() => {
+                if (e.defaultPrevented) return;
+
+                clearTimeout(slowLoadTimeout);
+                clearInterval(animationInterval);
+
+                slowLoadTimeout = setTimeout(() => {
+                    loader.classList.add("visible");
+                    
+                    const steps = [
+                        "Processing request...",
+                        "Analyzing data...",
+                        "Updating records...",
+                        "Please wait..."
+                    ];
+
+                    let stepIndex = 0;
+                    textEl.textContent = steps[stepIndex];
+                    textEl.style.opacity = "1";
+
+                    animationInterval = setInterval(() => {
+                        textEl.style.opacity = "0";
+                        setTimeout(() => {
+                            stepIndex++;
+                            if (stepIndex >= steps.length) {
+                                stepIndex = 0;
+                            }
+                            textEl.textContent = steps[stepIndex];
+                            textEl.style.opacity = "1";
+                        }, 250);
+                    }, 800);
+                }, 2000);
+            }, 0);
+        });
+
+        // Hide it if we return to the page via back button (bfcache) or if it loads fast
+        window.addEventListener('pageshow', function (ev) {
+            clearTimeout(slowLoadTimeout);
+            clearInterval(animationInterval);
+            loader.classList.remove("visible");
+        });
+    });
+</script>

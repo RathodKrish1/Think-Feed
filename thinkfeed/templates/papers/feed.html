@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+
+{% block title %}
+{% if heading %}{{ heading }}{% else %}Feed{% endif %} — ThinkFeed
+{% endblock %}
+
+{% block content %}
+<div style="max-width: 1200px; margin: 0 auto; width: 100%; padding: 2rem 1rem;">
+	<div style="margin-bottom: 2rem;">
+		<span class="label-bold" style="color: var(--brand-700);">ThinkFeed</span>
+		<h1 class="headline-3" style="margin-top: 0.5rem;">
+			{% if heading %}{{ heading }}{% else %}Your Feed{% endif %}
+		</h1>
+		<p style="margin-top: 0.75rem; color: var(--ink-600); font-size: 0.95rem;">
+			Papers and docs matched to your interests.
+		</p>
+	</div>
+
+	{% if active_session %}
+	<div
+		style="margin-bottom: 1.5rem; padding: 1rem; border: 1px solid var(--brand-200); border-radius: 12px; background: var(--brand-50); color: var(--ink-800);">
+		<div class="label-bold" style="margin-bottom: 0.35rem;">Active session</div>
+		<div style="font-size: 0.9rem; color: var(--ink-700);">Your session preferences are currently shaping this feed.
+		</div>
+	</div>
+	{% endif %}
+
+	<!-- SEARCH & FILTER COMPONENT -->
+	<div class="search-filter-bar"
+		style="border-radius: 12px; padding: 1.5rem; margin-bottom: 2.5rem; display: flex; flex-direction: column; gap: 1rem; border: 1px solid var(--ink-500); ">
+		<div style=" display: flex; justify-content: space-between; align-items: stretch; gap: 2rem; flex-wrap: wrap;">
+
+			<!-- Left Side -->
+			<div
+				style="display: flex; flex-direction: column; justify-content: space-between; flex-grow: 1; min-width: 250px; gap: 1rem;">
+				<form method="GET" action="{% url 'feed' %}" style="position: relative;">
+					<i data-lucide="search"
+						style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--ink-900);"></i>
+					<input type="text" name="q" value="{{ request.GET.q }}"
+						placeholder="Search papers, topics, authors..."
+						style="width: 100%; background: var(--ink-50); border: 1px solid var(--ink-700); color: var(--ink-900); border-radius: 8px; padding: 0.75rem 1rem 0.75rem 3rem; outline: none; font-size: 0.95rem; box-sizing: border-box;">
+					{% if filter_type %}
+					<input type="hidden" name="type" value="{{ filter_type }}">
+					{% endif %}
+				</form>
+
+				<div>
+					<button type="button"
+						onclick="const p = document.getElementById('filters-panel'); p.style.display = p.style.display === 'none' ? 'block' : 'none';"
+						style="display: inline-flex; align-items: center; gap: 0.5rem; background: var(--ink-50); border: 1px solid var(--ink-700); color: var(--ink-700); padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; font-size: 0.85rem; font-weight: 600;">
+						<i data-lucide="sliders" style="width: 14px; height: 14px;"></i>
+						FILTERS
+					</button>
+				</div>
+			</div>
+
+			<!-- Right Side -->
+			<div style="display: flex; gap: 0.75rem;">
+				<style>
+					.type-btn {
+						display: flex;
+						flex-direction: column;
+						align-items: center;
+						justify-content: center;
+						width: 80px;
+						height: 80px;
+						background: transparent;
+						border: 1px solid var(--ink-700);
+						border-radius: 12px;
+						color: var(--ink-400);
+						text-decoration: none !important;
+						transition: all 0.2s;
+						font-size: 0.65rem;
+						font-weight: 700;
+						letter-spacing: 0.05em;
+						gap: 0.5rem;
+						box-sizing: border-box;
+					}
+
+					.type-btn:hover {
+						border-color: var(--ink-600);
+						color: var(--ink-200);
+					}
+
+					.type-btn.active {
+						border-color: var(--brand-500);
+						background: rgba(16, 185, 129, 0.1);
+						color: var(--brand-500);
+					}
+
+					.type-btn-icon {
+						width: 20px;
+						height: 20px;
+					}
+				</style>
+				<a href="?type=all{% if page %}&page={{ page }}{% endif %}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}"
+					class="type-btn {% if filter_type == 'all' or not filter_type %}active{% endif %}">
+					<span style="font-size: 1rem; line-height: 1; font-weight: 800;">ALL</span>
+					<span>CONTENT</span>
+				</a>
+				<a href="?type=papers{% if page %}&page={{ page }}{% endif %}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}"
+					class="type-btn {% if filter_type == 'papers' %}active{% endif %}">
+					<i data-lucide="file-text" class="type-btn-icon"></i>
+					<span>PAPERS</span>
+				</a>
+				<a href="?type=docs{% if page %}&page={{ page }}{% endif %}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}"
+					class="type-btn {% if filter_type == 'docs' %}active{% endif %}">
+					<i data-lucide="code" class="type-btn-icon"></i>
+					<span>DOCS</span>
+				</a>
+			</div>
+		</div>
+
+		<div id="filters-panel"
+			style="display: none; border-top: 1px solid var(--ink-800); padding-top: 1.5rem; margin-top: 0.5rem;">
+			<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem;">
+				{% if categories %}
+				<div>
+					<h3
+						style="color: var(--ink-300); font-size: 0.85rem; font-weight: 700; text-transform: uppercase; margin-bottom: 1rem;">
+						Paper Categories</h3>
+					<div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+						{% for category in categories %}
+						<a href="?type=papers&cat={{ category|urlencode }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}"
+							style="padding: 0.4rem 0.75rem; border-radius: 6px; font-size: 0.8rem; text-decoration: none; transition: all 0.18s;
+							{% if request.GET.cat == category %}background:var(--brand-500); color:#fff; border: 1px solid var(--brand-500); font-weight:700;{% else %}color: var(--ink-400); background: var(--ink-800); border: 1px solid var(--ink-700);{% endif %}">
+							{{ category }}
+						</a>
+						{% endfor %}
+					</div>
+				</div>
+				{% endif %}
+
+				{% if domains %}
+				<div>
+					<h3
+						style="color: var(--ink-300); font-size: 0.85rem; font-weight: 700; text-transform: uppercase; margin-bottom: 1rem;">
+						Doc Domains</h3>
+					<div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+						{% for domain in domains %}
+						<a href="?type=docs&domain={{ domain|urlencode }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}"
+							style="padding: 0.4rem 0.75rem; border-radius: 6px; font-size: 0.8rem; text-decoration: none; transition: all 0.18s;
+							{% if request.GET.domain == domain %}background:#3b82f6; color:#fff; border: 1px solid #3b82f6; font-weight:700;{% else %}color: var(--ink-400); background: var(--ink-800); border: 1px solid var(--ink-700);{% endif %}">
+							{{ domain }}
+						</a>
+						{% endfor %}
+					</div>
+				</div>
+				{% endif %}
+			</div>
+		</div>
+	</div>
+	<!-- END SEARCH & FILTER COMPONENT -->
+
+	<div class="feed-main" style="padding: 0;">
+		<div
+			style="display:flex; justify-content:space-between; align-items:flex-end; gap:1rem; margin-bottom:1.5rem; flex-wrap:wrap;">
+			<div>
+				<h2 class="headline-3">Recommended feed</h2>
+				<p style="margin-top:0.35rem; color:var(--ink-500);">
+					{% if filter_type == 'papers' %}
+					Showing only papers.
+					{% elif filter_type == 'docs' %}
+					Showing only documentation.
+					{% else %}
+					Mixed recommendations from papers and docs.
+					{% endif %}
+				</p>
+			</div>
+
+			{% if total_pages and total_pages > 1 %}
+			<span class="label-bold" style="color:var(--ink-500);">Page {{ page }} of {{ total_pages }}</span>
+			{% endif %}
+		</div>
+
+		{% if show_gamification_message %}
+		<div
+			style="margin-bottom:1.5rem; padding:1rem 1.25rem; border:1px solid var(--brand-200); border-radius:12px; background:var(--brand-50); color:var(--ink-800); box-shadow: var(--shadow-soft);">
+			You have been active recently. Keep going to unlock more feed momentum.
+		</div>
+		{% endif %}
+
+		{% if feed_items %}
+		<div class="papers-grid">
+			{% for item in feed_items %}
+			{% if item.type == 'paper' %}
+			{% include "papers/card.html" with paper=item.data %}
+			{% else %}
+			{% include "papers/card.html" with doc=item.data %}
+			{% endif %}
+			{% endfor %}
+		</div>
+		{% else %}
+		<div
+			style="padding: 2rem; border: 1px solid var(--ink-200); border-radius: 16px; background: var(--bg); box-shadow: var(--shadow-soft);">
+			<h3 class="headline-3" style="font-size: 1.5rem; margin-bottom: 0.75rem;">No items yet</h3>
+			<p style="color: var(--ink-600); margin-bottom: 1.25rem;">
+				{% if filter_type == 'papers' %}
+				No papers matched this filter on the current page.
+				{% elif filter_type == 'docs' %}
+				No docs matched this filter on the current page.
+				{% else %}
+				Your feed is empty right now. Try updating your interests.
+				{% endif %}
+			</p>
+			<a href="{% url 'onboarding_type' %}" class="btn-primary">Update interests</a>
+		</div>
+		{% endif %}
+
+		{% if total_pages and total_pages > 1 %}
+		<div
+			style="display:flex; justify-content:space-between; align-items:center; gap:1rem; margin-top:2.5rem; flex-wrap:wrap;">
+			{% if page > 1 %}
+			<a class="page-btn"
+				href="?page={{ prev_page }}{% if filter_type != 'all' %}&type={{ filter_type }}{% endif %}">Previous</a>
+			{% else %}
+			<span class="page-btn disabled">Previous</span>
+			{% endif %}
+
+			<div style="display:flex; gap:0.5rem; flex-wrap:wrap; justify-content:center;">
+				{% for n in page_range %}
+				{% if n == page %}
+				<span class="page-btn active">{{ n }}</span>
+				{% else %}
+				<a class="page-btn"
+					href="?page={{ n }}{% if filter_type != 'all' %}&type={{ filter_type }}{% endif %}">{{ n
+					}}</a>
+				{% endif %}
+				{% endfor %}
+			</div>
+
+			{% if page < total_pages %} <a class="page-btn"
+				href="?page={{ next_page }}{% if filter_type != 'all' %}&type={{ filter_type }}{% endif %}">Next</a>
+				{% else %}
+				<span class="page-btn disabled">Next</span>
+				{% endif %}
+		</div>
+		{% endif %}
+	</div>
+</div>
+{% endblock %}

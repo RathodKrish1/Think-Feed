@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Report Confirmation</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--ink-100);
+            margin: 0;
+            padding: 40px 0;
+            color: var(--ink-900);
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .header {
+            background-color: var(--brand-500);
+            padding: 24px;
+            text-align: center;
+        }
+        .header h1 {
+            color: #ffffff;
+            margin: 0;
+            font-size: 24px;
+        }
+        .content {
+            padding: 32px 24px;
+        }
+        .content p {
+            font-size: 16px;
+            line-height: 1.6;
+            margin: 0 0 16px 0;
+        }
+        .reason-box {
+            background-color: var(--ink-50);
+            border-left: 4px solid var(--brand-500);
+            padding: 16px;
+            margin: 24px 0;
+            font-size: 15px;
+            color: var(--ink-700);
+            font-style: italic;
+        }
+        .footer {
+            background-color: var(--ink-50);
+            padding: 24px;
+            text-align: center;
+            font-size: 14px;
+            color: var(--ink-500);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Report Received</h1>
+        </div>
+        <div class="content">
+            <p>Hello {{ username }},</p>
+            <p>Thank you for submitting a report on ThinkFeed. Our moderation team will review the reported item as soon as possible.</p>
+            <p><strong>Item ID:</strong> {{ item_id }}</p>
+            <div class="reason-box">
+                "{{ reason }}"
+            </div>
+            <p>If we require any further details, we will reach out to you.</p>
+            <p>Thanks,<br>The ThinkFeed Team</p>
+        </div>
+        <div class="footer">
+            &copy; {% now "Y" %} ThinkFeed. All rights reserved.
+        </div>
+    </div>
+</body>
+</html>

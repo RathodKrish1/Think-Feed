@@ -1,0 +1,1509 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}System Admin Dashboard | ThinkFeed{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width:1200px; padding:3rem 1.5rem; margin:auto;">
+    <h1 style="margin-bottom:2rem; color:var(--text);">System Admin Dashboard</h1>
+
+    <!-- 1. KEY METRICS -->
+    <div
+        style="display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:1.5rem; margin-bottom:3rem;">
+        <div
+            style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:1.5rem; box-shadow:var(--shadow-card);">
+            <div
+                style="color:var(--ink-500); font-size:0.85rem; font-weight:700; text-transform:uppercase; letter-spacing:1px; margin-bottom:0.5rem;">
+                Total Users</div>
+            <div style="font-size:2.5rem; font-weight:900; color:var(--brand-600);">{{ total_users }}</div>
+        </div>
+        <div
+            style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:1.5rem; box-shadow:var(--shadow-card);">
+            <div
+                style="color:var(--ink-500); font-size:0.85rem; font-weight:700; text-transform:uppercase; letter-spacing:1px; margin-bottom:0.5rem;">
+                Active Users (7 Days)</div>
+            <div style="font-size:2.5rem; font-weight:900; color:var(--brand-600);">{{ active_users }}</div>
+        </div>
+
+    </div>
+    <div style="display:flex; justify-content:center; gap: 1rem; width: 80%; margin: auto;">
+        <button id="toggleStatsBtn" onclick="toggleSection('stats-section', this)"
+            style="background:var(--brand-600); color:#fff; border:none; padding:1rem 1.5rem; border-radius:12px; font-size:1.1rem; cursor:pointer; font-weight:700; box-shadow:var(--shadow-soft); transition:background 0.2s, transform 0.2s; flex: 1;">
+            <i data-lucide="bar-chart-2"
+                style="width:18px;height:18px;margin-right:6px;vertical-align:text-bottom;"></i> Stats &amp; Analytics
+        </button>
+        <button id="toggleManagementBtn" onclick="toggleSection('management-section', this)"
+            style="background:var(--bg); color:var(--text); border:1px solid var(--border); padding:1rem 1.5rem; border-radius:12px; font-size:1.1rem; cursor:pointer; font-weight:700; box-shadow:var(--shadow-soft); transition:background 0.2s, transform 0.2s; flex: 1;">
+            <i data-lucide="users" style="width:18px;height:18px;margin-right:6px;vertical-align:text-bottom;"></i> User
+            Management
+        </button>
+        <button id="toggleReportsBtn" onclick="toggleSection('reports-section', this)"
+            style="background:var(--bg); color:var(--text); border:1px solid var(--border); padding:1rem 1.5rem; border-radius:12px; font-size:1.1rem; cursor:pointer; font-weight:700; box-shadow:var(--shadow-soft); transition:background 0.2s, transform 0.2s; flex: 1;">
+            <i data-lucide="flag" style="width:18px;height:18px;margin-right:6px;vertical-align:text-bottom;"></i>
+            Reports
+        </button>
+        <button id="toggleReviewsBtn" onclick="toggleSection('reviews-section', this)"
+            style="background:var(--bg); color:var(--text); border:1px solid var(--border); padding:1rem 1.5rem; border-radius:12px; font-size:1.1rem; cursor:pointer; font-weight:700; box-shadow:var(--shadow-soft); transition:background 0.2s, transform 0.2s; flex: 1;">
+            <i data-lucide="star" style="width:18px;height:18px;margin-right:6px;vertical-align:text-bottom;"></i>
+            Reviews
+        </button>
+        <button id="toggleActivityBtn" onclick="toggleSection('activity-section', this)"
+            style="background:var(--bg); color:var(--text); border:1px solid var(--border); padding:1rem 1.5rem; border-radius:12px; font-size:1.1rem; cursor:pointer; font-weight:700; box-shadow:var(--shadow-soft); transition:background 0.2s, transform 0.2s; flex: 1;">
+            <i data-lucide="history" style="width:18px;height:18px;margin-right:6px;vertical-align:text-bottom;"></i>
+            Activity
+        </button>
+    </div>
+
+    <!-- WRAPPER FOR DETAILED STATS (Hidden Initially) -->
+    <div id="detailed-stats" style="margin-top: 24px;">
+
+        <style>
+            .tf-chart-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 1rem;
+            }
+
+            .tf-chart-header h3 {
+                margin-bottom: 0;
+                font-size: 1.1rem;
+                color: var(--text);
+            }
+
+            .tf-chart-controls {
+                display: flex;
+                gap: 1rem;
+                align-items: center;
+            }
+
+            .tf-chart-toggles {
+                display: flex;
+                gap: 0.25rem;
+            }
+
+            .tf-chart-toggles button {
+                background: transparent;
+                border: 1px solid var(--ink-200);
+                color: var(--text);
+                padding: 0.3rem 0.8rem;
+                border-radius: 99px;
+                font-size: 0.75rem;
+                font-weight: 700;
+                cursor: pointer;
+                text-transform: uppercase;
+                transition: all 0.2s;
+            }
+
+            .tf-chart-toggles button.active {
+                background: var(--brand-600);
+                /* neon yellow like in image */
+                color: #fff;
+                border-color: var(--brand-600);
+            }
+
+            [data-theme="dark"] .tf-chart-toggles button.active {
+                background: var(--brand-600);
+                color: #000;
+                border-color: var(--brand-600);
+            }
+
+            .tf-chart-actions {
+                display: flex;
+                gap: 0.5rem;
+                align-items: center;
+            }
+
+            .tf-chart-actions select {
+                background: var(--bg);
+                color: var(--text);
+                border: 1px solid var(--border);
+                border-radius: 6px;
+                padding: 0.3rem 0.5rem;
+                font-size: 0.8rem;
+                cursor: pointer;
+            }
+
+            .tf-chart-actions button {
+                background: transparent;
+                color: var(--ink-500);
+                border: 1px solid var(--border);
+                border-radius: 6px;
+                padding: 0.3rem 0.5rem;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                transition: color 0.2s;
+            }
+
+            .tf-chart-actions button:hover {
+                color: var(--text);
+            }
+
+            /* ══ Modal System ══════════════════════════════════════ */
+            .tf-modal-backdrop {
+                display: none;
+                position: fixed;
+                inset: 0;
+                background: rgba(15, 23, 42, 0.5);
+                backdrop-filter: blur(4px);
+                z-index: 1000;
+                align-items: center;
+                justify-content: center;
+                animation: backdropIn 0.2s ease;
+            }
+
+            .tf-modal-backdrop.open {
+                display: flex;
+            }
+
+            @keyframes backdropIn {
+                from {
+                    opacity: 0;
+                }
+
+                to {
+                    opacity: 1;
+                }
+            }
+
+            .tf-modal {
+                background: var(--bg);
+                border-radius: 20px;
+                box-shadow: 0 24px 64px rgba(15, 23, 42, 0.25);
+                width: 100%;
+                max-width: 460px;
+                margin: 1rem;
+                animation: modalIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+                max-height: 90vh;
+                overflow-y: auto;
+                position: fixed;
+                top: 35%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                z-index: 1001;
+            }
+
+            @keyframes modalIn {
+                from {
+                    opacity: 0;
+                    transform: scale(0.9) translateY(12px);
+                }
+
+                to {
+                    opacity: 1;
+                    transform: none;
+                }
+            }
+
+            .tf-modal-header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 1.5rem 1.75rem 1rem;
+                border-bottom: 1px solid var(--ink-100);
+            }
+
+            .tf-modal-title {
+                display: flex;
+                align-items: center;
+                gap: 0.6rem;
+                font-size: 1.1rem;
+                font-weight: 800;
+                color: var(--text);
+            }
+
+            .tf-modal-close {
+                background: none;
+                border: none;
+                font-size: 1.5rem;
+                color: var(--ink-400);
+                cursor: pointer;
+                line-height: 1;
+                padding: 0.25rem;
+                border-radius: 6px;
+                transition: color 0.15s, background 0.15s;
+            }
+
+            .tf-modal-close:hover {
+                color: var(--ink-700);
+                background: var(--ink-50);
+            }
+
+            .tf-modal-body {
+                padding: 1.5rem 1.75rem;
+                display: flex;
+                flex-direction: column;
+                gap: 1.25rem;
+                color: var(--text);
+                font-size: 0.95rem;
+            }
+
+            .tf-modal-footer {
+                display: flex;
+                justify-content: flex-end;
+                gap: 0.75rem;
+                padding: 1rem 1.75rem 1.5rem;
+                border-top: 1px solid var(--ink-100);
+            }
+
+            .tf-btn-cancel {
+                padding: 0.65rem 1.25rem;
+                border: 1.5px solid var(--ink-200);
+                border-radius: 10px;
+                background: var(--bg);
+                color: var(--text);
+                font-size: 0.9rem;
+                font-weight: 600;
+                cursor: pointer;
+                transition: all 0.15s;
+            }
+
+            .tf-btn-cancel:hover {
+                background: var(--ink-50);
+            }
+
+            .tf-btn-primary {
+                padding: 0.65rem 1.5rem;
+                border: none;
+                border-radius: 10px;
+                background: var(--brand-600);
+                color: #fff;
+                font-size: 0.9rem;
+                font-weight: 700;
+                cursor: pointer;
+                transition: all 0.15s;
+            }
+
+            .tf-btn-danger {
+                padding: 0.65rem 1.5rem;
+                border: none;
+                border-radius: 10px;
+                background: #ef4444;
+                color: #fff;
+                font-size: 0.9rem;
+                font-weight: 700;
+                cursor: pointer;
+                transition: all 0.15s;
+            }
+
+            .tf-btn-danger:hover {
+                background: #dc2626;
+            }
+        </style>
+
+        <!-- 2. CHARTS -->
+        <div id="stats-section" style="display:none;">
+            <div
+                style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:1.5rem; box-shadow:var(--shadow-card);">
+                <div class="tf-chart-header">
+                    <h3>Top Search Queries</h3>
+                    <div class="tf-chart-controls">
+                        <div class="tf-chart-toggles" id="toggles-searchesChart" role="group" aria-label="Chart Types">
+
+                        </div>
+                        <div class="tf-chart-actions">
+                            <button onclick="downloadChartCSV('searchesChart', 'Top Searches')" title="Download CSV"
+                                style="margin-right: 8px;">
+                                <i data-lucide="download" style="width:14px;height:14px;"></i> CSV
+                            </button>
+                            <select id="time-searchesChart" onchange="refreshChart('searchesChart')"
+                                aria-label="Timeframe Selection">
+                                <option value="7">Past 7 Days</option>
+                                <option value="30">Past 30 Days</option>
+                                <option value="all">All Time</option>
+                            </select>
+                            <button id="refreshBtn-searchesChart" aria-label="Refresh Searches Chart"
+                                onclick="refreshChart('searchesChart')">
+                                <i data-lucide="refresh-cw" style="width:14px;height:14px;" class="refresh-icon"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div style="position:relative; max-height:250px;">
+                    <canvas id="searchesChart" style="max-height:250px;"></canvas>
+                </div>
+            </div>
+
+            <div
+                style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:1.5rem; box-shadow:var(--shadow-card);margin-top: 24px;">
+                <div class="tf-chart-header">
+                    <h3>Most Liked Papers</h3>
+                    <div class="tf-chart-controls">
+                        <div class="tf-chart-toggles" id="toggles-papersChart" role="group" aria-label="Chart Types">
+                            <button class="active" onclick="changeChartType('papersChart', 'scatter', this)"
+                                aria-label="Show Scatter Chart">SCATTER</button>
+                            <button class="" onclick="changeChartType('papersChart', 'pie', this)"
+                                aria-label="Show Pie Chart">PIE</button>
+                        </div>
+                        <div class="tf-chart-actions">
+                            <button onclick="downloadChartCSV('papersChart', 'Most Liked Papers')" title="Download CSV"
+                                style="margin-right: 8px;">
+                                <i data-lucide="download" style="width:14px;height:14px;"></i> CSV
+                            </button>
+                            <select id="time-papersChart" onchange="refreshChart('papersChart')"
+                                aria-label="Timeframe Selection">
+                                <option value="7">Past 7 Days</option>
+                                <option value="30">Past 30 Days</option>
+                                <option value="all">All Time</option>
+                            </select>
+                            <button id="refreshBtn-papersChart" aria-label="Refresh Papers Chart"
+                                onclick="refreshChart('papersChart')">
+                                <i data-lucide="refresh-cw" style="width:14px;height:14px;" class="refresh-icon"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div style="position:relative; max-height:250px;">
+                    <canvas id="papersChart" style="max-height:250px;"></canvas>
+                </div>
+            </div>
+
+            <!-- Top Rated Papers Chart -->
+            <div
+                style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:1.5rem; box-shadow:var(--shadow-card); margin-top:1.5rem;">
+                <div class="tf-chart-header">
+                    <h3>Top Rated Papers</h3>
+                    <div class="tf-chart-controls">
+                        <div class="tf-chart-actions">
+                            <button onclick="downloadChartCSV('topRatedChart', 'Top Rated Papers')"
+                                title="Download CSV">
+                                <i data-lucide="download" style="width:14px;height:14px;"></i> CSV
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div style="position:relative; max-height:250px;">
+                    <canvas id="topRatedChart" style="max-height:250px;"></canvas>
+                </div>
+            </div>
+
+
+
+
+
+            <!-- Top Readers Leaderboard -->
+            <div
+                style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:1.5rem; box-shadow:var(--shadow-card); margin-top:1.5rem;">
+                <div class="tf-chart-header" style="margin-bottom: 1rem;">
+                    <h3 style="display:flex; align-items:center; gap:0.5rem;"><i data-lucide="award"
+                            style="color:#f59e0b;"></i> Top Study List (Top Readers)</h3>
+                </div>
+                <div style="overflow-x:auto;">
+                    <table style="width:100%; border-collapse:collapse; text-align:left; font-size:0.95rem;">
+                        <thead>
+                            <tr style="border-bottom:2px solid var(--ink-200); color:var(--ink-400);">
+                                <th style="padding:0.75rem 0.5rem; font-weight:600; width:10%;">Rank</th>
+                                <th style="padding:0.75rem 0.5rem; font-weight:600;">User</th>
+                                <th style="padding:0.75rem 0.5rem; font-weight:600; text-align:center;">Papers Read</th>
+                                <th style="padding:0.75rem 0.5rem; font-weight:600; text-align:center;">Docs Read</th>
+                                <th style="padding:0.75rem 0.5rem; font-weight:600; text-align:right;">Total Score</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for reader in top_readers %}
+                            <tr style="border-bottom:1px solid var(--ink-100);">
+                                <td style="padding:0.8rem 0.5rem; font-weight:700; color:var(--ink-600);">
+                                    {% if reader.rank == 1 %}
+                                    <span style="color:#f59e0b;">#1 🥇</span>
+                                    {% elif reader.rank == 2 %}
+                                    <span style="color:#9ca3af;">#2 🥈</span>
+                                    {% elif reader.rank == 3 %}
+                                    <span style="color:#b45309;">#3 🥉</span>
+                                    {% else %}
+                                    #{{ reader.rank }}
+                                    {% endif %}
+                                </td>
+                                <td style="padding:0.8rem 0.5rem;">
+                                    <div style="font-weight:600;">{{ reader.username }}</div>
+                                    <div style="font-size:0.8rem; color:var(--ink-400);">{{ reader.email }}</div>
+                                </td>
+                                <td style="padding:0.8rem 0.5rem; text-align:center; font-weight:500;">
+                                    {{ reader.papers_count }}
+                                </td>
+                                <td style="padding:0.8rem 0.5rem; text-align:center; font-weight:500;">
+                                    {{ reader.docs_count }}
+                                </td>
+                                <td style="padding:0.8rem 0.5rem; text-align:right;">
+                                    <span
+                                        style="background:var(--brand-100); color:var(--brand-700); padding:0.25rem 0.75rem; border-radius:99px; font-weight:700; font-size:0.9rem;">
+                                        {{ reader.score }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" style="padding:2rem; text-align:center; color:var(--ink-400);">No
+                                    reading activity found yet.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. SYSTEM LOG & USER MANAGEMENT -->
+        <div id="management-section"
+            style="display:none; grid-template-columns:1fr 2fr; gap:2rem; margin-bottom:3rem; margin-top: 24px;">
+            <!-- System Log -->
+            <div
+                style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:1.5rem; box-shadow:var(--shadow-card);">
+                <h3 style="margin-bottom:1rem; font-size:1.1rem; color:var(--text);">Live System Log</h3>
+                <div
+                    style="display:flex; flex-direction:column; gap:0.8rem; max-height:400px; overflow-y:auto; padding-right:0.5rem;">
+                    {% for log in logs %}
+                    <div style="background:var(--ink-50); padding:0.8rem; border-radius:8px; font-size:0.85rem;">
+                        <strong>{{ log.username }}</strong> performed <span
+                            style="color:var(--brand-600); font-weight:700;">{{ log.interaction_type }}</span>
+                        <div style="color:var(--ink-500); font-size:0.75rem; margin-top:0.3rem;">
+                            {{ log.created_at|date:"M d, Y H:i" }}
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div
+                        style="display:flex; flex-direction:column; align-items:center; justify-content:center; padding: 2rem; color:var(--ink-400); text-align:center; background:var(--ink-50); border:1px dashed var(--ink-200); border-radius:8px;">
+                        <i data-lucide="activity" style="width:32px;height:32px;margin-bottom:0.75rem;opacity:0.5;"></i>
+                        <div style="font-size:0.95rem; font-weight:600; color:var(--ink-600);">No Activity Yet</div>
+                        <div style="font-size:0.85rem; margin-top:0.25rem;">System logs will appear here when users
+                            interact.</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- User Management -->
+            <div
+                style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:1.5rem; box-shadow:var(--shadow-card); overflow-x:auto;">
+                <h3 style="margin-bottom:1rem; font-size:1.1rem; color:var(--text);">User Management</h3>
+                <table style="width:100%; border-collapse:collapse; text-align:left;">
+                    <thead>
+                        <tr style="border-bottom:2px solid var(--ink-200); color:var(--ink-500); font-size:0.85rem;">
+                            <th style="padding:0.8rem 0.5rem;">Username</th>
+                            <th style="padding:0.8rem 0.5rem;">Joined</th>
+                            <th style="padding:0.8rem 0.5rem;">Status</th>
+                            <th style="padding:0.8rem 0.5rem; text-align:right;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in all_users %}
+                        <tr style="border-bottom:1px solid var(--ink-100);" id="user-row-{{ u.id }}">
+                            <td style="padding:0.8rem 0.5rem; font-weight:600;">{{ u.username }}</td>
+                            <td style="padding:0.8rem 0.5rem; color:var(--ink-600); font-size:0.9rem;">
+                                {{ u.created_at|date:"M d, Y" }}
+                            </td>
+                            <td style="padding:0.8rem 0.5rem;">
+                                <span id="status-{{ u.id }}"
+                                    style="padding:0.2rem 0.6rem; border-radius:99px; font-size:0.75rem; font-weight:700; 
+                                {% if u.is_active %}background:var(--brand-100); color:var(--brand-800);{% else %}background:#fee2e2; color:#991b1b;{% endif %}">
+                                    {% if u.is_active %}Active{% else %}Blocked{% endif %}
+                                </span>
+                            </td>
+                            <td
+                                style="padding:0.8rem 0.5rem; text-align:right; display:flex; gap:0.5rem; justify-content:flex-end;">
+                                <button onclick="toggleUser('{{ u.id }}')"
+                                    style="background:var(--ink-800); color:var(--bg); border:none; padding:0.4rem 0.8rem; border-radius:6px; font-size:0.8rem; cursor:pointer; font-weight:600;">
+                                    Block/Unblock
+                                </button>
+                                <button onclick="deleteUser('{{ u.id }}')"
+                                    style="background:#ef4444; color:#fff; border:none; padding:0.4rem 0.8rem; border-radius:6px; font-size:0.8rem; cursor:pointer; font-weight:600;">
+                                    Delete
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. USER REPORTS -->
+    <div id="reports-section" style="display:none; margin-bottom:3rem; margin-top: 24px;">
+        <div
+            style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:1.5rem; box-shadow:var(--shadow-card); overflow-x:auto;">
+            <h3 style="margin-bottom:1rem; font-size:1.1rem; color:var(--text);">Reported Items</h3>
+            <table style="width:100%; border-collapse:collapse; text-align:left;">
+                <thead>
+                    <tr style="border-bottom:2px solid var(--ink-200); color:var(--ink-500); font-size:0.85rem;">
+                        <th style="padding:0.8rem 0.5rem;">Date</th>
+                        <th style="padding:0.8rem 0.5rem;">User</th>
+                        <th style="padding:0.8rem 0.5rem;">Item</th>
+                        <th style="padding:0.8rem 0.5rem;">Reason</th>
+                        <th style="padding:0.8rem 0.5rem;">Status</th>
+                        <th style="padding:0.8rem 0.5rem;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in reports %}
+                    <tr style="border-bottom:1px solid var(--ink-100);">
+                        <td style="padding:0.8rem 0.5rem; color:var(--ink-600); font-size:0.9rem;">
+                            {{ r.created_at|date:"M d, Y H:i" }}
+                        </td>
+                        <td style="padding:0.8rem 0.5rem; font-weight:600;">{{ r.username }}</td>
+                        <td style="padding:0.8rem 0.5rem;">
+                            {% if r.item_type == 'paper' %}
+                            <span
+                                style="font-size:0.75rem; background:var(--ink-100); padding:2px 6px; border-radius:4px; margin-right:4px;">Paper</span>
+                            <a href="{% url 'detail' r.item_id %}" target="_blank"
+                                style="color:var(--brand-600); text-decoration:none; font-weight:600;">{{r.item_title|truncatechars:50}}</a>
+                            {% else %}
+                            <span
+                                style="font-size:0.75rem; background:var(--ink-100); padding:2px 6px; border-radius:4px; margin-right:4px;">Doc</span>
+                            <a href="{% url 'doc_detail' r.item_id %}" target="_blank"
+                                style="color:var(--brand-600); text-decoration:none; font-weight:600;">{{r.item_title|truncatechars:50}}</a>
+                            {% endif %}
+                        </td>
+                        <td style="padding:0.8rem 0.5rem; color:var(--ink-700);">{{ r.reason }}</td>
+                        <td style="padding:0.8rem 0.5rem;">
+                            <span
+                                style="padding:0.2rem 0.6rem; border-radius:99px; font-size:0.75rem; font-weight:700; background:#fef3c7; color:#92400e;">
+                                {{ r.status|title }}
+                            </span>
+                        </td>
+                        <td
+                            style="padding:0.8rem 0.5rem; text-align:right; display:flex; gap:0.5rem; justify-content:flex-end;">
+                            <button onclick="editReportedItem('{{ r.item_type }}', '{{ r.item_id }}')"
+                                style="background:var(--brand-600); color:#fff; border:none; padding:0.4rem 0.8rem; border-radius:6px; font-size:0.8rem; cursor:pointer; font-weight:600;">
+                                Edit
+                            </button>
+                            <button onclick="deleteReportedItem('{{ r.item_type }}', '{{ r.item_id }}')"
+                                style="background:#ef4444; color:#fff; border:none; padding:0.4rem 0.8rem; border-radius:6px; font-size:0.8rem; cursor:pointer; font-weight:600;">
+                                Delete
+                            </button>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" style="padding: 2rem; text-align:center; color:var(--ink-400);">
+                            <div style="font-weight:600; color:var(--ink-600); margin-bottom:4px;">No Reports</div>
+                            <div style="font-size:0.85rem;">All caught up! No items have been reported.</div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- 5. USER REVIEWS -->
+<div id="reviews-section" style="display:none; margin-bottom:3rem; margin-top: 24px;">
+    <div
+        style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:1.5rem;margin:0rem 5rem; box-shadow:var(--shadow-card); overflow-x:auto;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem;">
+            <h3
+                style="font-size:1.1rem; font-weight:700; display:flex; align-items:center; gap:0.5rem; margin:0; color:var(--text);">
+                <i data-lucide="star" style="color:#f59e0b;"></i> User Reviews
+            </h3>
+            <span style="font-size:0.8rem; color:var(--ink-400);">Total: {{ reviews|length }}</span>
+        </div>
+        <table style="width:100%; border-collapse:collapse; text-align:left;">
+            <thead>
+                <tr style="border-bottom:2px solid var(--ink-200); color:var(--ink-500); font-size:0.85rem;">
+                    <th style="padding:0.8rem 0.5rem;">Date</th>
+                    <th style="padding:0.8rem 0.5rem;">User</th>
+                    <th style="padding:0.8rem 0.5rem;">Item</th>
+                    <th style="padding:0.8rem 0.5rem;">Rating</th>
+                    <th style="padding:0.8rem 0.5rem;">Review</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in reviews %}
+                <tr style="border-bottom:1px solid var(--ink-100); transition:background 0.15s;">
+                    <td style="padding:0.8rem 0.5rem; color:var(--ink-600); font-size:0.9rem; white-space:nowrap;">
+                        {{ r.created_at|date:"M d, Y" }}
+                    </td>
+                    <td style="padding:0.8rem 0.5rem;">
+                        <div style="display:flex; align-items:center; gap:0.5rem;">
+                            <div
+                                style="width:28px; height:28px; border-radius:50%; background:var(--brand-100); color:var(--brand-600); display:flex; align-items:center; justify-content:center; font-size:0.8rem; font-weight:700; flex-shrink:0;">
+                                {{ r.username|make_list|first|upper }}
+                            </div>
+                            <span style="font-weight:600; color:var(--text);">{{ r.username }}</span>
+                        </div>
+                    </td>
+                    <td style="padding:0.8rem 0.5rem;">
+                        <span
+                            style="font-size:0.75rem; background:var(--ink-100); color:var(--ink-500); padding:2px 6px; border-radius:4px; margin-right:4px;">{{r.item_type|title}}</span>
+                        <span style="font-weight:600; color:var(--ink-900);">{{ r.item_title|truncatechars:40 }}</span>
+                    </td>
+                    <td style="padding:0.8rem 0.5rem; white-space:nowrap;">
+                        <span
+                            style="background:#fef3c7; color:#92400e; padding:0.2rem 0.6rem; border-radius:99px; font-size:0.8rem; font-weight:700;">{{r.rating}}
+                            ★</span>
+                    </td>
+                    <td style="padding:0.8rem 0.5rem; color:var(--ink-700); font-size:0.9rem;">
+                        {{r.review|truncatechars:80}}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="padding: 2.5rem; text-align:center; color:var(--ink-400);">
+                        <i data-lucide="star" style="width:32px;height:32px; margin-bottom:0.75rem; opacity:0.3;"></i>
+                        <div style="font-weight:600; color:var(--ink-600); margin-bottom:4px;">No Reviews Yet</div>
+                        <div style="font-size:0.85rem;">No reviews have been submitted yet.</div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- 6. ACTIVITY HISTORY -->
+<div id="activity-section" style="display:none; margin-bottom:3rem; margin-top: 24px;">
+    <div
+        style="background:var(--bg); margin:0 5rem;border:1px solid var(--border); border-radius:12px; padding:1.5rem; box-shadow:var(--shadow-card); overflow-x:auto;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem;">
+            <h3
+                style="font-size:1.1rem; font-weight:700; display:flex; align-items:center; gap:0.5rem; margin:0; color:var(--text);">
+                <i data-lucide="history" style="color:var(--brand-600);"></i> User Activity History
+            </h3>
+        </div>
+        <table style="width:100%; border-collapse:collapse; text-align:left;">
+            <thead>
+                <tr style="border-bottom:2px solid var(--ink-200); color:var(--ink-500); font-size:0.85rem;">
+                    <th style="padding:0.8rem 0.5rem;">Date</th>
+                    <th style="padding:0.8rem 0.5rem;">User</th>
+                    <th style="padding:0.8rem 0.5rem;">Papers Read</th>
+                    <th style="padding:0.8rem 0.5rem;">Docs Read</th>
+                </tr>
+            </thead>
+            <tbody id="activityTableBody">
+                {% for act in activity_history %}
+                <tr class="activity-row" style="border-bottom:1px solid var(--ink-100); transition:background 0.15s;">
+                    <td style="padding:0.8rem 0.5rem; color:var(--ink-600); font-size:0.9rem; white-space:nowrap;">
+                        {{ act.date }}
+                    </td>
+                    <td style="padding:0.8rem 0.5rem;">
+                        <div style="display:flex; align-items:center; gap:0.5rem;">
+                            <div
+                                style="width:28px; height:28px; border-radius:50%; background:var(--brand-100); color:var(--brand-600); display:flex; align-items:center; justify-content:center; font-size:0.8rem; font-weight:700; flex-shrink:0;">
+                                {{ act.username|make_list|first|upper }}
+                            </div>
+                            <div>
+                                <div style="font-weight:600; color:var(--text);">{{ act.username }}</div>
+                                <div style="font-size:0.78rem; color:var(--ink-400);">{{ act.email }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td style="padding:0.8rem 0.5rem;">
+                        {% if act.papers %}
+                        <div style="display:flex; flex-wrap:wrap; gap:0.4rem;">
+                            {% for p in act.papers %}
+                            <span
+                                style="background:var(--brand-500); color:white; padding:0.2rem 0.5rem; border-radius:99px; font-size:0.75rem;">{{p|truncatechars:30}}</span>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <span style="color:var(--ink-400); font-style:italic; font-size:0.85rem;">None</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding:0.8rem 0.5rem;">
+                        {% if act.docs %}
+                        <div style="display:flex; flex-wrap:wrap; gap:0.4rem;">
+                            {% for d in act.docs %}
+                            <span
+                                style="background:var(--brand-600); color:#ffffff; padding:0.2rem 0.5rem; border-radius:99px; font-size:0.75rem;">{{d|truncatechars:30}}</span>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <span style="color:var(--ink-400); font-style:italic; font-size:0.85rem;">None</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" style="padding: 2.5rem; text-align:center; color:var(--ink-400);">
+                        <i data-lucide="activity"
+                            style="width:32px;height:32px; margin-bottom:0.75rem; opacity:0.3;"></i>
+                        <div style="font-weight:600; color:var(--ink-600); margin-bottom:4px;">No Activity Yet</div>
+                        <div style="font-size:0.85rem;">No user activity recorded yet.</div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div id="activityPagination"
+            style="display:flex; justify-content:center; gap:0.5rem; margin-top:1.5rem; padding-bottom:0.5rem; flex-wrap:wrap;">
+        </div>
+    </div>
+</div>
+
+<!-- END WRAPPER -->
+</div>
+
+<!-- MODAL — CONFIRM TOGGLE -->
+<div class="tf-modal-backdrop" id="modalConfirmToggle" onclick="closeOnBackdrop(event, 'modalConfirmToggle')">
+    <div class="tf-modal">
+        <div class="tf-modal-header">
+            <div class="tf-modal-title">
+                <i data-lucide="shield-alert" style="width:20px;height:20px;color:var(--brand-600);"></i>
+                Confirm Status Change
+            </div>
+            <button class="tf-modal-close" onclick="closeModal('modalConfirmToggle')">&times;</button>
+        </div>
+        <div class="tf-modal-body">
+            Are you sure you want to toggle this user's active status?
+            <div id="toggleAlert" class="tf-alert tf-alert-error" style="display:none; margin-top:1rem;"></div>
+        </div>
+        <div class="tf-modal-footer">
+            <button class="tf-btn-cancel" onclick="closeModal('modalConfirmToggle')"
+                id="btnCancelToggle">Cancel</button>
+            <button class="tf-btn-primary" onclick="executeToggleUser()" id="btnConfirmToggle"
+                style="display:flex; align-items:center; gap:0.4rem;">
+                <span>Confirm</span>
+                <i data-lucide="loader-2" class="spin-icon" style="width:16px;height:16px;display:none;"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL — CONFIRM DELETE -->
+<div class="tf-modal-backdrop" id="modalConfirmDelete" onclick="closeOnBackdrop(event, 'modalConfirmDelete')">
+    <div class="tf-modal">
+        <div class="tf-modal-header">
+            <div class="tf-modal-title">
+                <i data-lucide="trash-2" style="width:20px;height:20px;color:#ef4444;"></i>
+                Delete User
+            </div>
+            <button class="tf-modal-close" onclick="closeModal('modalConfirmDelete')">&times;</button>
+        </div>
+        <div class="tf-modal-body">
+            Are you absolutely sure you want to permanently delete this user? This action cannot be undone.
+            <div id="deleteAlert" class="tf-alert tf-alert-error" style="display:none; margin-top:1rem;"></div>
+        </div>
+        <div class="tf-modal-footer">
+            <button class="tf-btn-cancel" onclick="closeModal('modalConfirmDelete')"
+                id="btnCancelDelete">Cancel</button>
+            <button class="tf-btn-danger" onclick="executeDeleteUser()" id="btnConfirmDelete"
+                style="display:flex; align-items:center; gap:0.4rem;">
+                <span>Delete</span>
+                <i data-lucide="loader-2" class="spin-icon" style="width:16px;height:16px;display:none;"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL — EDIT REPORT -->
+<div class="tf-modal-backdrop" id="modalEditReport" onclick="closeOnBackdrop(event, 'modalEditReport')">
+    <div class="tf-modal">
+        <div class="tf-modal-header">
+            <div class="tf-modal-title">
+                <i data-lucide="edit-3" style="width:20px;height:20px;color:var(--brand-600);"></i>
+                Edit Reported Item
+            </div>
+            <button class="tf-modal-close" onclick="closeModal('modalEditReport')">&times;</button>
+        </div>
+        <div class="tf-modal-body" style="text-align: left;">
+            <label style="display:block; margin-bottom:0.5rem; font-weight:600; color:var(--text);">Title</label>
+            <input type="text" id="editReportTitle"
+                style="width:100%; padding:0.6rem; border-radius:6px; border:1px solid var(--border); background:var(--bg); color:var(--text); margin-bottom:1rem;" />
+            <div id="editReportAlert" class="tf-alert tf-alert-error" style="display:none; margin-top:1rem;"></div>
+        </div>
+        <div class="tf-modal-footer">
+            <button class="tf-btn-cancel" onclick="closeModal('modalEditReport')"
+                id="btnCancelEditReport">Cancel</button>
+            <button class="tf-btn-primary" onclick="executeEditReport()" id="btnConfirmEditReport"
+                style="display:flex; align-items:center; gap:0.4rem;">
+                <span>Save Changes</span>
+                <i data-lucide="loader-2" class="spin-icon" style="width:16px;height:16px;display:none;"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL — CONFIRM DELETE REPORT -->
+<div class="tf-modal-backdrop" id="modalConfirmDeleteReport"
+    onclick="closeOnBackdrop(event, 'modalConfirmDeleteReport')">
+    <div class="tf-modal">
+        <div class="tf-modal-header">
+            <div class="tf-modal-title">
+                <i data-lucide="trash-2" style="width:20px;height:20px;color:#ef4444;"></i>
+                Delete Reported Item
+            </div>
+            <button class="tf-modal-close" onclick="closeModal('modalConfirmDeleteReport')">&times;</button>
+        </div>
+        <div class="tf-modal-body">
+            Are you absolutely sure you want to permanently delete this reported item? This action cannot be undone.
+            <div id="deleteReportAlert" class="tf-alert tf-alert-error" style="display:none; margin-top:1rem;"></div>
+        </div>
+        <div class="tf-modal-footer">
+            <button class="tf-btn-cancel" onclick="closeModal('modalConfirmDeleteReport')"
+                id="btnCancelDeleteReport">Cancel</button>
+            <button class="tf-btn-danger" onclick="executeDeleteReport()" id="btnConfirmDeleteReport"
+                style="display:flex; align-items:center; gap:0.4rem;">
+                <span>Delete</span>
+                <i data-lucide="loader-2" class="spin-icon" style="width:16px;height:16px;display:none;"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+    @keyframes spin {
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+    .spin-icon {
+        animation: spin 1s linear infinite;
+    }
+
+    .refresh-spinning {
+        animation: spin 1s linear infinite;
+        color: var(--brand-600) !important;
+    }
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Modal Helpers
+    let pendingUserId = null;
+
+    function openModal(id, userId) {
+        if (userId) pendingUserId = userId;
+        document.getElementById(id).classList.add('open');
+        document.body.style.overflow = 'hidden';
+        // hide alerts
+        const alertToggle = document.getElementById('toggleAlert');
+        const alertDelete = document.getElementById('deleteAlert');
+        if (alertToggle) alertToggle.style.display = 'none';
+        if (alertDelete) alertDelete.style.display = 'none';
+    }
+
+    function closeModal(id) {
+        document.getElementById(id).classList.remove('open');
+        document.body.style.overflow = '';
+        pendingUserId = null;
+    }
+
+    function closeOnBackdrop(e, id) {
+        if (e.target === document.getElementById(id)) closeModal(id);
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            closeModal('modalConfirmToggle');
+            closeModal('modalConfirmDelete');
+        }
+    });
+    // Data from Django
+    const papersData = JSON.parse('{{ chart_papers|escapejs }}');
+    const searchesData = JSON.parse('{{ chart_searches|escapejs }}');
+    const topRatedData = JSON.parse('{{ chart_top_rated|escapejs }}');
+    const userInterestsData = JSON.parse('{{ chart_user_interests|escapejs }}');
+
+    const brandColor = 'var(--brand-500)';
+
+    // ── Theme Observer for Charts ──
+    function updateChartTheme() {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark' || document.body.getAttribute('data-theme') === 'dark';
+        const textColor = isDark ? 'var(--ink-400)' : 'var(--ink-500)';
+        const titleColor = isDark ? 'var(--ink-50)' : 'var(--ink-900)';
+        const gridColor = isDark ? 'rgba(255, 255, 255, 0.03)' : 'rgba(0, 0, 0, 0.03)';
+
+        Chart.defaults.color = textColor;
+        Chart.defaults.borderColor = gridColor;
+
+        if (typeof charts !== 'undefined') {
+            Object.values(charts).forEach(chart => {
+                if (chart && chart.options) {
+                    if (chart.options.scales) {
+                        if (chart.options.scales.x) {
+                            const currentTicksX = chart.options.scales.x.ticks || {};
+                            const currentGridX = chart.options.scales.x.grid || {};
+                            chart.options.scales.x.ticks = { ...currentTicksX, color: textColor };
+                            chart.options.scales.x.grid = { ...currentGridX, color: gridColor };
+                        }
+                        if (chart.options.scales.y) {
+                            const currentTicksY = chart.options.scales.y.ticks || {};
+                            const currentGridY = chart.options.scales.y.grid || {};
+                            chart.options.scales.y.ticks = { ...currentTicksY, color: textColor };
+                            chart.options.scales.y.grid = { ...currentGridY, color: gridColor };
+                        }
+                    }
+                    if (chart.options.plugins && chart.options.plugins.legend) {
+                        const currentLabels = chart.options.plugins.legend.labels || {};
+                        chart.options.plugins.legend.labels = { ...currentLabels, color: titleColor };
+                    }
+                    chart.update();
+                }
+            });
+        }
+    }
+
+    const isDarkInitial = document.documentElement.getAttribute('data-theme') === 'dark';
+    const initTextColor = isDarkInitial ? 'var(--ink-400)' : 'var(--ink-500)';
+    const initGridColor = isDarkInitial ? 'rgba(255, 255, 255, 0.03)' : 'rgba(0, 0, 0, 0.03)';
+
+    const papersChartEl = document.getElementById('papersChart');
+    const papersChartInstance = papersChartEl ? new Chart(papersChartEl, {
+        type: 'scatter',
+        data: {
+            labels: papersData.map(d => d.title),
+            datasets: [{
+                label: 'Likes',
+                data: papersData.map((d, i) => ({ x: i, y: d.likes })),
+                backgroundColor: brandColor,
+                borderColor: brandColor,
+                borderWidth: 1,
+                pointRadius: 6,
+                pointHoverRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: {
+                    type: 'linear',
+                    position: 'bottom',
+                    ticks: { color: initTextColor },
+                    grid: { color: initGridColor },
+                    title: { display: true, text: 'Index' }
+                },
+                y: {
+                    beginAtZero: true,
+                    ticks: { color: initTextColor },
+                    grid: { color: initGridColor },
+                    title: { display: true, text: 'Likes' }
+                }
+            }
+        }
+    }) : null;
+
+    const searchesChartEl = document.getElementById('searchesChart');
+    const searchesChartInstance = searchesChartEl ? new Chart(searchesChartEl, {
+        type: 'line',
+        data: {
+            labels: searchesData.map(d => d.query),
+            datasets: [{
+                label: 'Searches',
+                data: searchesData.map(d => d.count),
+                borderColor: '#3b82f6',
+                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.3
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: { ticks: { color: initTextColor }, grid: { color: initGridColor } },
+                y: { beginAtZero: true, ticks: { color: initTextColor }, grid: { color: initGridColor } }
+            }
+        }
+    }) : null;
+
+    // Top Rated Chart
+    const topRatedChartEl = document.getElementById('topRatedChart');
+    const topRatedChartInstance = topRatedChartEl ? new Chart(topRatedChartEl, {
+        type: 'bar',
+        data: {
+            labels: topRatedData.map(d => d.title),
+            datasets: [{
+                label: 'Average Rating',
+                data: topRatedData.map(d => d.rating),
+                backgroundColor: '#f59e0b',
+                borderRadius: 4,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: { beginAtZero: true, max: 5 }
+            }
+        }
+    }) : null;
+
+    // User Interests Chart
+    const userInterestsChartEl = document.getElementById('userInterestsChart');
+    const userInterestsChartInstance = userInterestsChartEl ? new Chart(userInterestsChartEl, {
+        type: 'bar',
+        data: {
+            labels: userInterestsData.labels,
+            datasets: userInterestsData.datasets
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: { stacked: true },
+                y: { stacked: true, beginAtZero: true }
+            },
+            plugins: {
+                tooltip: {
+                    mode: 'index',
+                    intersect: false
+                }
+            }
+        }
+    }) : null;
+
+    const charts = {
+        'papersChart': papersChartInstance,
+        'searchesChart': searchesChartInstance,
+        'topRatedChart': topRatedChartInstance,
+        'userInterestsChart': userInterestsChartInstance
+    };
+
+    // Initialize Chart theme after charts object is built
+    updateChartTheme();
+
+    const observer = new MutationObserver((mutations) => {
+        mutations.forEach((mutation) => {
+            if (mutation.attributeName === 'data-theme') {
+                updateChartTheme();
+            }
+        });
+    });
+    observer.observe(document.documentElement, { attributes: true });
+    observer.observe(document.body, { attributes: true });
+
+    function changeChartType(chartId, type, btnEl) {
+        // Update active button
+        const togglesContainer = document.getElementById('toggles-' + chartId);
+        togglesContainer.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+        btnEl.classList.add('active');
+
+        // Update chart type
+        const chart = charts[chartId];
+        if (!chart) return;
+
+        // For scatter, data needs to be in {x, y} format
+        if (type === 'scatter') {
+            chart.config.type = 'scatter';
+            const originalData = chart.data.datasets[0].data;
+            // Convert to {x,y} if it isn't already
+            if (originalData.length > 0 && typeof originalData[0] !== 'object') {
+                chart.data.datasets[0].data = originalData.map((val, idx) => ({ x: idx, y: val }));
+            }
+        } else {
+            chart.config.type = type;
+            const originalData = chart.data.datasets[0].data;
+            // Convert back to numbers if it was scatter
+            if (originalData.length > 0 && typeof originalData[0] === 'object') {
+                chart.data.datasets[0].data = originalData.map(val => val.y);
+            }
+        }
+
+        // Adjust scales for pie
+        if (type === 'pie') {
+            chart.options.scales.x.display = false;
+            chart.options.scales.y.display = false;
+            // Provide multiple colors for pie
+            chart.data.datasets[0].backgroundColor = [
+                'var(--brand-500)', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6'
+            ];
+        } else {
+            chart.options.scales.x.display = true;
+            chart.options.scales.y.display = true;
+            chart.data.datasets[0].backgroundColor = chartId === 'papersChart' ? brandColor : '#3b82f6';
+        }
+
+        chart.update();
+    }
+
+    function refreshChart(chartId) {
+        const chart = charts[chartId];
+        if (!chart) return;
+
+        const selectEl = document.getElementById('time-' + chartId);
+        const days = selectEl ? selectEl.value : '7';
+
+        // Visual feedback
+        const refreshBtn = document.getElementById('refreshBtn-' + chartId);
+        const refreshIcon = refreshBtn ? refreshBtn.querySelector('.refresh-icon') : null;
+        if (refreshIcon) refreshIcon.classList.add('refresh-spinning');
+
+        const canvas = document.getElementById(chartId);
+        canvas.style.opacity = '0.5';
+
+        fetch(`/system/dashboard/api/chart-data/?chart=${chartId}&days=${days}`)
+            .then(res => res.json())
+            .then(resData => {
+                if (resData.error) {
+                    console.error(resData.error);
+                    return;
+                }
+                const isScatter = chart.config.type === 'scatter';
+
+                chart.data.labels = resData.labels;
+                if (isScatter) {
+                    chart.data.datasets[0].data = resData.data.map((val, idx) => ({ x: idx, y: val }));
+                } else {
+                    chart.data.datasets[0].data = resData.data;
+                }
+                chart.update();
+            })
+            .catch(err => console.error("Error refreshing chart:", err))
+            .finally(() => {
+                canvas.style.opacity = '1';
+                if (refreshIcon) refreshIcon.classList.remove('refresh-spinning');
+            });
+    }
+
+    function downloadChartCSV(chartId, title) {
+        const chart = charts[chartId];
+        if (!chart) return;
+
+        const labels = chart.data.labels || [];
+        const data = chart.data.datasets[0].data || [];
+        let csvContent = "data:text/csv;charset=utf-8,";
+
+        // Header
+        csvContent += "Label,Value\n";
+
+        // Rows
+        for (let i = 0; i < labels.length; i++) {
+            let val = data[i];
+            if (typeof val === 'object' && val !== null && 'y' in val) {
+                val = val.y;
+            }
+            const safeLabel = '"' + String(labels[i]).replace(/"/g, '""') + '"';
+            csvContent += `${safeLabel},${val}\n`;
+        }
+
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", `${title.replace(/[^a-zA-Z0-9]/g, '_').toLowerCase()}_data.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    // Toggle User Function
+    function toggleUser(userId) {
+        openModal('modalConfirmToggle', userId);
+    }
+
+    function executeToggleUser() {
+        if (!pendingUserId) return;
+        const csrf = '{{ csrf_token }}';
+        const alertEl = document.getElementById('toggleAlert');
+        alertEl.style.display = 'none';
+
+        const btnConfirm = document.getElementById('btnConfirmToggle');
+        const btnCancel = document.getElementById('btnCancelToggle');
+        const spinner = btnConfirm.querySelector('.spin-icon');
+
+        btnConfirm.disabled = true;
+        btnCancel.disabled = true;
+        spinner.style.display = 'block';
+
+        // Optimistic UI: Pre-emptively update badge
+        const badge = document.getElementById('status-' + pendingUserId);
+        const prevBadgeHtml = badge.innerHTML;
+        const prevBadgeBg = badge.style.background;
+        const prevBadgeColor = badge.style.color;
+
+        // Assume it works, flip the state visually immediately
+        const isCurrentlyActive = badge.innerText.trim() === 'Active';
+        if (isCurrentlyActive) {
+            badge.innerText = 'Blocked';
+            badge.style.background = '#fee2e2';
+            badge.style.color = '#991b1b';
+        } else {
+            badge.innerText = 'Active';
+            badge.style.background = 'var(--brand-100)';
+            badge.style.color = 'var(--brand-800)';
+        }
+
+        fetch("{% url 'toggle_user_status' %}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': csrf
+            },
+            body: 'user_id=' + pendingUserId
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.ok) {
+                    // Ensure server data matches our optimistic flip
+                    if (data.is_active) {
+                        badge.innerText = 'Active';
+                        badge.style.background = 'var(--brand-100)';
+                        badge.style.color = 'var(--brand-800)';
+                    } else {
+                        badge.innerText = 'Blocked';
+                        badge.style.background = '#fee2e2';
+                        badge.style.color = '#991b1b';
+                    }
+                    badge.innerHTML = prevBadgeHtml;
+                    badge.style.background = prevBadgeBg;
+                    badge.style.color = prevBadgeColor;
+
+                    alertEl.innerText = data.error || "An error occurred.";
+                    alertEl.style.display = 'block';
+                }
+            })
+            .catch(err => {
+                badge.innerHTML = prevBadgeHtml;
+                badge.style.background = prevBadgeBg;
+                badge.style.color = prevBadgeColor;
+                alertEl.innerText = "Network error.";
+                alertEl.style.display = 'block';
+            })
+            .finally(() => {
+                btnConfirm.disabled = false;
+                btnCancel.disabled = false;
+                spinner.style.display = 'none';
+                if (!alertEl.style.display || alertEl.style.display === 'none') {
+                    // success, alert hidden, modal closed
+                }
+            });
+    }
+
+    function deleteUser(userId) {
+        openModal('modalConfirmDelete', userId);
+    }
+
+    function executeDeleteUser() {
+        if (!pendingUserId) return;
+        const csrf = '{{ csrf_token }}';
+        const alertEl = document.getElementById('deleteAlert');
+        alertEl.style.display = 'none';
+
+        const btnConfirm = document.getElementById('btnConfirmDelete');
+        const btnCancel = document.getElementById('btnCancelDelete');
+        const spinner = btnConfirm.querySelector('.spin-icon');
+
+        btnConfirm.disabled = true;
+        btnCancel.disabled = true;
+        spinner.style.display = 'block';
+
+        fetch("{% url 'delete_user' %}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': csrf
+            },
+            body: 'user_id=' + pendingUserId
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.ok) {
+                    location.reload();
+                } else {
+                    alertEl.innerText = data.error || "An error occurred.";
+                    alertEl.style.display = 'block';
+                }
+            })
+            .catch(err => {
+                alertEl.innerText = "Network error.";
+                alertEl.style.display = 'block';
+            })
+            .finally(() => {
+                btnConfirm.disabled = false;
+                btnCancel.disabled = false;
+                spinner.style.display = 'none';
+            });
+    }
+
+    let pendingReportType = null;
+    let pendingReportId = null;
+
+    function editReportedItem(type, id) {
+        pendingReportType = type;
+        pendingReportId = id;
+        openModal('modalEditReport');
+        document.getElementById('editReportTitle').value = ""; // Normally you'd fetch the title first
+    }
+
+    function executeEditReport() {
+        if (!pendingReportId) return;
+        const alertEl = document.getElementById('editReportAlert');
+        alertEl.style.display = 'none';
+
+        const newTitle = document.getElementById('editReportTitle').value.trim();
+        if (!newTitle) {
+            alertEl.innerText = "Please enter a valid title.";
+            alertEl.style.display = 'block';
+            return;
+        }
+
+        const csrf = '{{ csrf_token }}';
+
+        const btnConfirm = document.getElementById('btnConfirmEditReport');
+        const btnCancel = document.getElementById('btnCancelEditReport');
+        const spinner = btnConfirm.querySelector('.spin-icon');
+
+        btnConfirm.disabled = true;
+        btnCancel.disabled = true;
+        spinner.style.display = 'block';
+
+        fetch("{% url 'edit_reported_item' %}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrf
+            },
+            body: JSON.stringify({ item_type: pendingReportType, item_id: pendingReportId, title: newTitle })
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.ok) {
+                    location.reload();
+                } else {
+                    alertEl.innerText = data.error || "An error occurred.";
+                    alertEl.style.display = 'block';
+                }
+            })
+            .catch(err => {
+                alertEl.innerText = "Network error.";
+                alertEl.style.display = 'block';
+            })
+            .finally(() => {
+                btnConfirm.disabled = false;
+                btnCancel.disabled = false;
+                spinner.style.display = 'none';
+            });
+    }
+
+    function deleteReportedItem(type, id) {
+        pendingReportType = type;
+        pendingReportId = id;
+        openModal('modalConfirmDeleteReport');
+    }
+
+    function executeDeleteReport() {
+        if (!pendingReportId) return;
+
+        const csrf = '{{ csrf_token }}';
+        const alertEl = document.getElementById('deleteReportAlert');
+        alertEl.style.display = 'none';
+
+        const btnConfirm = document.getElementById('btnConfirmDeleteReport');
+        const btnCancel = document.getElementById('btnCancelDeleteReport');
+        const spinner = btnConfirm.querySelector('.spin-icon');
+
+        btnConfirm.disabled = true;
+        btnCancel.disabled = true;
+        spinner.style.display = 'block';
+
+        fetch("{% url 'delete_reported_item' %}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrf
+            },
+            body: JSON.stringify({ item_type: pendingReportType, item_id: pendingReportId })
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.ok) {
+                    location.reload();
+                } else {
+                    alertEl.innerText = data.error || "An error occurred.";
+                    alertEl.style.display = 'block';
+                }
+            })
+            .catch(err => {
+                alertEl.innerText = "Network error.";
+                alertEl.style.display = 'block';
+            })
+            .finally(() => {
+                btnConfirm.disabled = false;
+                btnCancel.disabled = false;
+                spinner.style.display = 'none';
+            });
+    }
+
+    // Toggle Admin Sections
+    function toggleSection(sectionId, btnEl) {
+        const section = document.getElementById(sectionId);
+        const isVisible = section.style.display !== 'none';
+
+        // Hide all sections first
+        document.getElementById('stats-section').style.display = 'none';
+        document.getElementById('management-section').style.display = 'none';
+        document.getElementById('reports-section').style.display = 'none';
+        document.getElementById('reviews-section').style.display = 'none';
+        document.getElementById('activity-section').style.display = 'none';
+
+        // Reset button styles
+        const statsBtn = document.getElementById('toggleStatsBtn');
+        const mgmtBtn = document.getElementById('toggleManagementBtn');
+        const reportsBtn = document.getElementById('toggleReportsBtn');
+        const reviewsBtn = document.getElementById('toggleReviewsBtn');
+        const activityBtn = document.getElementById('toggleActivityBtn');
+
+        const allBtns = [statsBtn, mgmtBtn, reportsBtn, reviewsBtn, activityBtn];
+        allBtns.forEach(btn => {
+            if (btn) {
+                btn.style.background = 'var(--bg)';
+                btn.style.color = 'var(--text)';
+                btn.style.border = '1px solid var(--border)';
+            }
+        });
+
+        if (!isVisible) {
+            // Show requested section
+            section.style.display = sectionId === 'management-section' ? 'grid' : 'block';
+            // Highlight active button
+            btnEl.style.background = 'var(--brand-600)';
+            btnEl.style.color = '#fff';
+            btnEl.style.border = 'none';
+        }
+    }
+
+    // Activity Pagination
+    document.addEventListener("DOMContentLoaded", function () {
+        const rows = document.querySelectorAll('.activity-row');
+        const rowsPerPage = 8;
+        let currentPage = 1;
+        const totalPages = Math.ceil(rows.length / rowsPerPage);
+
+        function displayActivityPage(page) {
+            currentPage = page;
+            const start = (page - 1) * rowsPerPage;
+            const end = start + rowsPerPage;
+
+            rows.forEach((row, index) => {
+                if (index >= start && index < end) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+            setupActivityPagination();
+        }
+
+        function setupActivityPagination() {
+            const paginationEl = document.getElementById('activityPagination');
+            if (!paginationEl) return;
+            paginationEl.innerHTML = '';
+
+            if (totalPages <= 1) return;
+
+            for (let i = 1; i <= totalPages; i++) {
+                const btn = document.createElement('button');
+                btn.innerText = i;
+                btn.style.padding = '0.4rem 0.8rem';
+                btn.style.border = '1px solid var(--border)';
+                btn.style.borderRadius = '6px';
+                btn.style.cursor = 'pointer';
+                btn.style.fontWeight = '600';
+                btn.style.background = i === currentPage ? 'var(--brand-600)' : 'var(--bg)';
+                btn.style.color = i === currentPage ? '#fff' : 'var(--text)';
+
+                btn.addEventListener('click', () => {
+                    displayActivityPage(i);
+                });
+                paginationEl.appendChild(btn);
+            }
+        }
+
+        if (rows.length > 0) {
+            displayActivityPage(1);
+        }
+    });
+</script>
+{% endblock %}

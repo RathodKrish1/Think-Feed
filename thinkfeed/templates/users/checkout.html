@@ -1,0 +1,263 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Checkout | ThinkFeed{% endblock %}
+
+{% block content %}
+<div
+    style="min-height: calc(100vh - 80px); display: flex; align-items: center; justify-content: center; padding: 2rem; background: var(--bg-soft);">
+    <div
+        style="background: var(--bg); border: 1px solid var(--border); border-radius: 20px; box-shadow: var(--shadow-card); width: 100%; max-width: 500px; overflow: hidden;">
+
+        <div
+            style="padding: 1.5rem 2rem; border-bottom: 1px solid var(--ink-100); background: linear-gradient(135deg, rgba(16,185,129,0.1), rgba(5,150,105,0.05));">
+            <h1
+                style="margin: 0; font-size: 1.5rem; color: var(--ink-900); font-weight: 800; display: flex; align-items: center; gap: 0.5rem;">
+                <i data-lucide="lock" style="width: 20px; height: 20px; color: var(--brand-600);"></i> Secure Checkout
+            </h1>
+            <p style="margin: 0.5rem 0 0 0; color: var(--ink-600); font-size: 0.95rem;">
+                Upgrade to Premium Subscription - ₹499/month
+            </p>
+        </div>
+
+        <div style="padding: 2rem;">
+            <!-- Payment Tabs -->
+            <div
+                style="display: flex; gap: 0.5rem; margin-bottom: 2rem; border-bottom: 2px solid var(--ink-100); padding-bottom: 1rem;">
+                <button class="payment-tab active" onclick="switchPayTab('card', event)"
+                    style="flex: 1; padding: 0.75rem; border: none; background: transparent; font-weight: 700; color: var(--brand-600); border-bottom: 3px solid var(--brand-600); cursor: pointer; transition: all 0.2s; display: flex; flex-direction: column; align-items: center; gap: 0.4rem;">
+                    <i data-lucide="credit-card" style="width: 24px; height: 24px;"></i> Card
+                </button>
+                <button class="payment-tab" onclick="switchPayTab('upi', event)"
+                    style="flex: 1; padding: 0.75rem; border: none; background: transparent; font-weight: 600; color: var(--ink-500); cursor: pointer; transition: all 0.2s; display: flex; flex-direction: column; align-items: center; gap: 0.4rem;">
+                    <i data-lucide="smartphone" style="width: 24px; height: 24px;"></i> UPI
+                </button>
+            </div>
+
+            <!-- Card Payment -->
+            <div id="pane-card" class="payment-pane active" style="display: block;">
+                <div style="margin-bottom: 1rem;">
+                    <label
+                        style="display: block; font-weight: 600; font-size: 0.85rem; color: var(--ink-700); margin-bottom: 0.4rem;">Card
+                        Number</label>
+                    <input type="text" id="cc-num" class="pay-input" placeholder="0000 0000 0000 0000" maxlength="19"
+                        style="width: 100%; padding: 0.8rem; border-radius: 8px; border: 1.5px solid var(--ink-200); font-family: monospace; font-size: 1rem; color: var(--ink-900);background-color: var(--ink-50);">
+                </div>
+                <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+                    <div style="flex: 1;">
+                        <label
+                            style="display: block; font-weight: 600; font-size: 0.85rem; color: var(--ink-700); margin-bottom: 0.4rem;">Expiry</label>
+                        <input type="text" id="cc-exp" class="pay-input" placeholder="MM/YY" maxlength="5"
+                            style="width: 100%; padding: 0.8rem; border-radius: 8px; border: 1.5px solid var(--ink-200); font-family: monospace; font-size: 1rem; color: var(--ink-900);background-color: var(--ink-50);">
+                    </div>
+                    <div style="flex: 1;">
+                        <label
+                            style="display: block; font-weight: 600; font-size: 0.85rem; color: var(--ink-700); margin-bottom: 0.4rem;">CVV</label>
+                        <input type="password" id="cc-cvv" class="pay-input" placeholder="123" maxlength="3"
+                            style="width: 100%; padding: 0.8rem; border-radius: 8px; border: 1.5px solid var(--ink-200); font-family: monospace; font-size: 1rem; color: var(--ink-900);background-color: var(--ink-50);">
+                    </div>
+                </div>
+                <div style="margin-bottom: 1.5rem;">
+                    <label
+                        style="display: block; font-weight: 600; font-size: 0.85rem; color: var(--ink-700); margin-bottom: 0.4rem;">Cardholder
+                        Name</label>
+                    <input type="text" id="cc-name" class="pay-input" placeholder="John Doe"
+                        style="width: 100%; padding: 0.8rem; border-radius: 8px; border: 1.5px solid var(--ink-200); font-size: 0.95rem;color: var(--ink-900);background-color: var(--ink-50)">
+                </div>
+                <button id="cc-btn" class="pay-submit-btn" disabled
+                    style="width: 100%; padding: 1rem; border-radius: 10px; border: none; background: var(--brand-600); color: #fff; font-weight: 700; font-size: 1rem; cursor: pointer; box-shadow: 0 4px 12px rgba(16,185,129,0.3); transition: all 0.2s;">
+                    Pay ₹499
+                </button>
+            </div>
+
+            <!-- UPI Payment -->
+            <div id="pane-upi" class="payment-pane" style="display: none;">
+                <div style="margin-bottom: 1.5rem;">
+                    <label
+                        style="display: block; font-weight: 600; font-size: 0.85rem; color: var(--ink-700); margin-bottom: 0.4rem;">UPI
+                        ID</label>
+                    <input type="text" id="upi-id" class="pay-input" placeholder="username@paytm"
+                        style="width: 100%; padding: 0.8rem; border-radius: 8px; border: 1.5px solid var(--ink-200); font-size: 1rem; color: var(--ink-900);background-color: var(--ink-50);">
+                    <div id="upi-error" style="color: #ef4444; font-size: 0.8rem; margin-top: 0.5rem; display: none;">
+                        UPI ID must contain @paytm</div>
+                </div>
+                <button id="upi-btn" class="pay-submit-btn" disabled
+                    style="width: 100%; padding: 1rem; border-radius: 10px; border: none; background: var(--brand-600); color: #fff; font-weight: 700; font-size: 1rem; cursor: pointer; box-shadow: 0 4px 12px rgba(16,185,129,0.3); transition: all 0.2s;">
+                    Pay ₹499
+                </button>
+            </div>
+
+            <div style="text-align: center; margin-top: 1.5rem;">
+                <a href="{{ next_url|default:'/' }}"
+                    style="color: var(--ink-500); text-decoration: none; font-size: 0.9rem; font-weight: 600;">Cancel
+                    and Return</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Receipt Modal -->
+<div id="receipt-modal-backdrop"
+    style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); z-index: 10000; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.3s;">
+    <div
+        style="background: var(--bg); border-radius: 20px; width: 100%; max-width: 400px; padding: 2rem; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.2);">
+        <div
+            style="width: 64px; height: 64px; border-radius: 50%; background: var(--brand-100); color: var(--brand-600); display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem;">
+            <i data-lucide="check-circle" style="width: 32px; height: 32px;"></i>
+        </div>
+        <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--ink-900); margin-bottom: 0.5rem;">Payment
+            Successful!</h2>
+        <p style="color: var(--ink-600); font-size: 0.95rem; margin-bottom: 1.5rem;">You are now a Premium Subscriber.
+        </p>
+
+        <div
+            style="background: var(--ink-50); padding: 1rem; border-radius: 12px; text-align: left; margin-bottom: 2rem; font-size: 0.9rem; color: var(--ink-700);">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                <span>Amount Paid</span>
+                <span style="font-weight: 700;">₹499.00</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                <span>Date</span>
+                <span id="receipt-date"></span>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+                <span>Transaction ID</span>
+                <span id="receipt-tx" style="font-family: monospace;"></span>
+            </div>
+        </div>
+
+        <button onclick="closeReceipt()"
+            style="width: 100%; padding: 0.8rem; border-radius: 8px; border: none; background: var(--brand-600); color: #fff; font-weight: 700; cursor: pointer;">
+            Continue
+        </button>
+    </div>
+</div>
+
+{% csrf_token %}
+
+<script>
+    function switchPayTab(tab, event) {
+        document.querySelectorAll('.payment-tab').forEach(t => {
+            t.classList.remove('active');
+            t.style.borderBottom = 'none';
+            t.style.color = 'var(--ink-500)';
+            t.style.fontWeight = '600';
+        });
+        document.querySelectorAll('.payment-pane').forEach(p => {
+            p.style.display = 'none';
+            p.classList.remove('active');
+        });
+
+        const activeBtn = event.currentTarget;
+        activeBtn.classList.add('active');
+        activeBtn.style.borderBottom = '3px solid var(--brand-600)';
+        activeBtn.style.color = 'var(--brand-600)';
+        activeBtn.style.fontWeight = '700';
+
+        document.getElementById('pane-' + tab).style.display = 'block';
+        document.getElementById('pane-' + tab).classList.add('active');
+    }
+
+    // UPI Validation
+    const upiId = document.getElementById('upi-id');
+    const upiBtn = document.getElementById('upi-btn');
+    const upiErr = document.getElementById('upi-error');
+
+    upiId.addEventListener('input', function () {
+        const val = this.value.trim().toLowerCase();
+        // Check if the input contains @paytm and has characters before it
+        const isValid = val.includes('@paytm') && val.length > 6;
+
+        if (val.length > 0 && !isValid) {
+            upiErr.style.display = 'block';
+        } else {
+            upiErr.style.display = 'none';
+        }
+        upiBtn.disabled = !isValid;
+    });
+
+    // Card Validation
+    const ccNum = document.getElementById("cc-num");
+    const ccExp = document.getElementById("cc-exp");
+    const ccCvv = document.getElementById("cc-cvv");
+    const ccName = document.getElementById("cc-name");
+    const ccBtn = document.getElementById("cc-btn");
+
+    function validateCard() {
+        const numValid = ccNum.value.replace(/\s/g, "").length === 16;
+        const expValid = /^(0[1-9]|1[0-2])\/\d{2}$/.test(ccExp.value);
+        const cvvValid = ccCvv.value.length === 3;
+        const nameValid = ccName.value.trim().length > 2;
+        ccBtn.disabled = !(numValid && expValid && cvvValid && nameValid);
+    }
+
+    ccNum.addEventListener("input", function (e) {
+        let val = this.value.replace(/\D/g, "");
+        let formatted = val.match(/.{1,4}/g)?.join(" ") || val;
+        this.value = formatted;
+        validateCard();
+    });
+
+    ccExp.addEventListener("input", function (e) {
+        let val = this.value.replace(/\D/g, "");
+        if (val.length >= 2) {
+            this.value = val.substring(0, 2) + "/" + val.substring(2, 4);
+        } else {
+            this.value = val;
+        }
+        validateCard();
+    });
+
+    ccCvv.addEventListener("input", function () {
+        this.value = this.value.replace(/\D/g, "");
+        validateCard();
+    });
+
+    ccName.addEventListener("input", validateCard);
+
+    // Payment Submission
+    const csrf = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+    document.querySelectorAll(".pay-submit-btn").forEach(btn => {
+        btn.addEventListener("click", function () {
+            const originalText = this.textContent;
+            this.textContent = "Processing...";
+            this.disabled = true;
+
+            fetch("{% url 'upgrade_subscription' %}", {
+                method: "POST",
+                headers: {
+                    "X-CSRFToken": csrf,
+                    "Content-Type": "application/json"
+                }
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.ok) {
+                        this.style.background = "var(--brand-500)";
+                        this.textContent = "Payment Successful!";
+                        setTimeout(() => {
+                            document.getElementById('receipt-date').innerText = new Date().toLocaleDateString();
+                            document.getElementById('receipt-tx').innerText = 'TXN' + Math.floor(Math.random() * 1000000000);
+                            document.getElementById('receipt-modal-backdrop').style.opacity = '1';
+                            document.getElementById('receipt-modal-backdrop').style.pointerEvents = 'auto';
+                        }, 500);
+                    } else {
+                        alert("Payment failed: " + data.error);
+                        this.textContent = originalText;
+                        this.disabled = false;
+                    }
+                })
+                .catch(err => {
+                    alert("Payment error.");
+                    this.textContent = originalText;
+                    this.disabled = false;
+                });
+        });
+    });
+
+    function closeReceipt() {
+        const nextUrl = "{{ next_url|default:'/' }}";
+        window.location.href = nextUrl;
+    }
+</script>
+{% endblock %}

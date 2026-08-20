@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Confirm Parameters — ThinkFeed{% endblock %}
+
+{% block content %}
+<div class="onboarding-container">
+
+    <div class="onboarding-header">
+        <div class="step-indicator">
+            <div class="step-block active"></div>
+            <div class="step-block active"></div>
+            <div class="step-block active"></div>
+        </div>
+        <h1 style="font-size: 2rem; font-weight: 800; color: var(--ink-900); letter-spacing: -0.02em;">System Ready</h1>
+        <p style="color: var(--ink-500); font-weight: 500; margin-top: 1rem;">Verify configuration parameters.</p>
+    </div>
+
+    <div class="confirm-card"
+        style="border: 1px solid var(--ink-200); border-radius: 16px; padding: 2rem; background: var(--bg); box-shadow: var(--shadow-soft); margin-bottom: 4rem;">
+
+        <div class="confirm-row" style="display: flex; border-bottom: 1px solid var(--ink-100); padding: 1rem 0;">
+            <span style="font-weight: 600; color: var(--ink-500); width: 200px;">Type</span>
+            <span class="confirm-value" style="font-weight: 700; color: var(--ink-900); text-transform: uppercase;">
+                {{ profile.user_type|title }}
+            </span>
+        </div>
+
+        {% if profile.languages %}
+        <div class="confirm-row" style="display: flex; border-bottom: 1px solid var(--ink-100); padding: 1rem 0;">
+            <span style="font-weight: 600; color: var(--ink-500); width: 200px;">Languages</span>
+            <div class="confirm-chips" style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                {% for l in profile.languages %}
+                <span class="chip-sm"
+                    style="border: 1.5px solid var(--ink-200); background: var(--ink-50); border-radius: 6px; padding: 0.25rem 0.75rem; font-weight: 600; color: var(--ink-700); font-size: 0.8rem; text-transform: uppercase;">{{l}}</span>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if profile.frameworks %}
+        <div class="confirm-row" style="display: flex; border-bottom: 1px solid var(--ink-100); padding: 1rem 0;">
+            <span style="font-weight: 600; color: var(--ink-500); width: 200px;">Frameworks</span>
+            <div class="confirm-chips" style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                {% for f in profile.frameworks %}
+                <span class="chip-sm"
+                    style="border: 1.5px solid var(--ink-200); background: var(--ink-50); border-radius: 6px; padding: 0.25rem 0.75rem; font-weight: 600; color: var(--ink-700); font-size: 0.8rem; text-transform: uppercase;">{{f}}</span>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if profile.tech_domains %}
+        <div class="confirm-row" style="display: flex; border-bottom: 1px solid var(--ink-100); padding: 1rem 0;">
+            <span style="font-weight: 600; color: var(--ink-500); width: 200px;">Research</span>
+            <div class="confirm-chips" style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                {% for d in profile.tech_domains %}
+                <span class="chip-sm"
+                    style="border: 1.5px solid var(--ink-200); background: var(--ink-50); border-radius: 6px; padding: 0.25rem 0.75rem; font-weight: 600; color: var(--ink-700); font-size: 0.8rem; text-transform: uppercase;">{{d}}</span>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if profile.nontech_domains %}
+        <div class="confirm-row" style="display: flex; border-bottom: 1px solid var(--ink-100); padding: 1rem 0;">
+            <span style="font-weight: 600; color: var(--ink-500); width: 200px;">Interests</span>
+            <div class="confirm-chips" style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                {% for d in profile.nontech_domains %}
+                <span class="chip-sm"
+                    style="border: 1.5px solid var(--ink-200); background: var(--ink-50); border-radius: 6px; padding: 0.25rem 0.75rem; font-weight: 600; color: var(--ink-700); font-size: 0.8rem; text-transform: uppercase;">{{d}}</span>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="confirm-row" style="display: flex; padding: 1rem 0;">
+            <span style="font-weight: 600; color: var(--ink-500); width: 200px;">ArXiv Mapping</span>
+            <div class="confirm-chips" style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                {% for c in profile.arxiv_categories %}
+                <span class="chip-sm chip-cat"
+                    style="background: var(--brand-50); color: var(--brand-700); border-radius: 999px; padding: 0.25rem 0.75rem; font-weight: 700; font-size: 0.75rem; text-transform: uppercase;">{{c}}</span>
+                {% endfor %}
+            </div>
+        </div>
+
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+        <div
+            style="display: flex; justify-content: flex-end; align-items: center; border-top: 1px solid var(--ink-100); padding-top: 2rem;">
+            <button type="submit" class="btn-primary">
+                Initialize Feed
+            </button>
+        </div>
+    </form>
+
+</div>
+{% endblock %}

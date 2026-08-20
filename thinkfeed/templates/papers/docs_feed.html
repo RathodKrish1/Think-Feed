@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}{% if query %}Docs Search — ThinkFeed{% else %}Docs Feed — ThinkFeed{% endif %}{% endblock %}
+
+{% block content %}
+<div class="feed-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <h3 class="label-bold" style="margin-bottom: 1rem;">Domains</h3>
+        <div class="category-list">
+            {% for domain in domains %}
+            <a href="{% url 'docs_search' %}?q={{ domain }}" class="{% if request.GET.q == domain %}active{% endif %}">
+                {{ domain }}
+            </a>
+            {% endfor %}
+        </div>
+    </aside>
+
+    <!-- MAIN FEED -->
+    <div class="feed-main">
+
+        <!-- Search bar -->
+        <form method="GET" action="{% url 'docs_search' %}" class="search-form">
+            <input type="text" name="q" placeholder="SEARCH DOCS, LIBRARIES, FRAMEWORKS..."
+                value="{{ query|default:'' }}" style="font-weight: 700; text-transform: uppercase;">
+            <button type="submit">Search</button>
+        </form>
+
+        {% if query %}
+        <h2 class="headline-3" style="margin-bottom: 2rem;">Results: "{{ query }}"</h2>
+        {% else %}
+        <h2 class="headline-3" style="margin-bottom: 2rem;">Documentation Feed</h2>
+        {% endif %}
+
+        <!-- DOC CARDS -->
+        <div class="papers-grid">
+            {% for doc in docs %}
+            <article class="paper-card" id="card-{{ doc.doc_id }}">
+
+                <div class="card-header">
+                    <span class="card-tag">{{ doc.domain|default:"Docs" }}</span>
+                    {% if doc.difficulty %}
+                    <span
+                        style="font-weight: 700; font-size: 0.75rem; padding: 2px 8px; border: 1px solid; border-color: var(--border-w) solid var(--swiss-black);"
+                        {% if doc.difficulty=='Beginner' %}#22c55e{% elif doc.difficulty=='Advanced' %}#ef4444{% else
+                        %}#f59e0b{% endif %}; color: {% if doc.difficulty=='Beginner' %}#22c55e{% elif
+                        doc.difficulty=='Advanced' %}#ef4444{% else %}#f59e0b{% endif %};>
+                        {{ doc.difficulty }}
+                    </span>
+                    {% endif %}
+                    <span style="font-weight: 700; font-size: 0.85rem;">{{ doc.year|default:"" }}</span>
+                </div>
+
+                <div class="card-body">
+                    <h2 class="card-title">
+                        <a href="{% url 'doc_detail' doc.doc_id %}" style="text-decoration: none;">
+                            {{ doc.title|truncatechars:120 }}
+                        </a>
+                    </h2>
+
+                    {% if doc.abstract %}
+                    <p style="font-size: 0.95rem; line-height: 1.5; margin-bottom: 1.5rem;">
+                        {{ doc.abstract|truncatechars:200 }}
+                    </p>
+                    {% endif %}
+
+                    <div class="card-meta">
+                        {% if doc.programming_language %}
+                        <span>{{ doc.programming_language }}</span>
+                        {% endif %}
+                        {% if doc.on_which_platform %}
+                        <span> · {{ doc.on_which_platform }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div
+                    style="padding: 1rem 1.5rem; border-top: var(--border-w) solid var(--swiss-black); background: var(--swiss-muted); display: flex; justify-content: space-between; align-items: center;">
+                    <div style="display: flex; gap: 0.5rem;">
+                        <form method="POST" action="{% url 'doc_interact' doc.doc_id %}" style="display: inline-block;">
+                            {% csrf_token %}
+                            <input type="hidden" name="type" value="like">
+                            <button type="submit"
+                                style="display: flex; align-items: center; gap: 0.5rem; background: none; color: white; border: 2px solid var(--swiss-black); padding: 0.5rem; cursor: pointer; font-weight: 700;">
+                                {{ doc.like_count|default:0 }}
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <path
+                                        d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z" />
+                                    <path d="M7 10v12" />
+                                </svg>
+                            </button>
+                        </form>
+
+                        <form method="POST" action="{% url 'doc_interact' doc.doc_id %}" style="display: inline-block;">
+                            {% csrf_token %}
+                            <input type="hidden" name="type" value="save">
+                            <button type="submit"
+                                style="display: flex; align-items: center; gap: 0.5rem; background: none; color: white; border: 2px solid var(--swiss-black); padding: 0.5rem; cursor: pointer; font-weight: 700;">
+                                {{ doc.save_count|default:0 }}
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <path
+                                        d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z" />
+                                </svg>
+                            </button>
+                        </form>
+                    </div>
+
+                    <div style="display: flex; gap: 1rem; align-items: center;">
+                        {% if doc.url %}
+                        <a href="{{ doc.url }}" target="_blank"
+                            style="font-weight: 700; text-transform: uppercase; font-size: 0.85rem; text-decoration: none;">
+                            Visit →
+                        </a>
+                        {% endif %}
+                        <a href="{% url 'doc_detail' doc.doc_id %}"
+                            style="font-weight: 700; text-transform: uppercase; font-size: 0.85rem; color: var(--swiss-red); text-decoration: none;">
+                            Details →
+                        </a>
+                    </div>
+                </div>
+
+            </article>
+            {% empty %}
+            <div
+                style="padding: 2rem; border: var(--border-w) solid var(--swiss-black); background: var(--swiss-white);">
+                <p class="label-bold" style="margin-bottom: 1rem;">No documentation found for your interests.</p>
+                <a href="{% url 'onboarding_type' %}" class="btn-primary">Calibrate Interests</a>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- PAGINATION -->
+        {% if docs %}
+        <div
+            style="display: flex; justify-content: space-between; align-items: center; margin-top: 4rem; border-top: var(--border-w) solid var(--swiss-black); padding-top: 2rem;">
+            {% if page > 1 %}
+            <a href="?page={{ prev_page }}{% if query %}&q={{ query }}{% endif %}" class="btn-outline">Previous</a>
+            {% else %}
+            <span></span>
+            {% endif %}
+            <span class="label-bold">PAGE {{ page }}</span>
+            <a href="?page={{ next_page }}{% if query %}&q={{ query }}{% endif %}" class="btn-primary">Next →</a>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}

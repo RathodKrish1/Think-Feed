@@ -1,0 +1,120 @@
+<!doctype html>
+<html>
+    <head>
+        <meta charset="utf-8" />
+        <title>Verify your email</title>
+        <style>
+            :root {
+                --brand-50: var(--brand-50);
+                --brand-100: var(--brand-100);
+                --brand-200: var(--brand-200);
+                --brand-300: var(--brand-300);
+                --brand-400: var(--brand-400);
+                --brand-500: var(--brand-500);
+                --brand-600: var(--brand-600);
+                --brand-700: var(--brand-700);
+                --brand-800: var(--brand-800);
+                --brand-900: var(--brand-900);
+
+                /* Ink / slate neutral scale */
+                --ink-50: var(--ink-50);
+                --ink-100: var(--ink-100);
+                --ink-200: var(--ink-200);
+                --ink-300: var(--ink-300);
+                --ink-400: var(--ink-400);
+                --ink-500: var(--ink-500);
+                --ink-600: var(--ink-600);
+                --ink-700: var(--ink-700);
+                --ink-800: var(--ink-800);
+                --ink-900: var(--ink-900);
+            }
+            body {
+                background-color: #f4f7f6;
+                margin: 0;
+                padding: 0;
+                font-family:
+                    "Inter",
+                    -apple-system,
+                    sans-serif;
+            }
+            .container {
+                max-width: 600px;
+                margin: 40px auto;
+                background-color: #cbcdd0;
+                border-radius: 8px;
+                overflow: hidden;
+                box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            }
+            .header {
+                background-color: var(--brand-700);
+                padding: 24px;
+                text-align: center;
+                color: #ffffff;
+            }
+            .header h1 {
+                margin: 0;
+                font-size: 24px;
+                font-weight: 800;
+            }
+            .content {
+                padding: 32px 24px;
+            }
+            .content p {
+                font-size: 16px;
+                line-height: 1.5;
+                margin-bottom: 24px;
+            }
+            .otp-box {
+                background-color: #9a9da1;
+                border: 1px dashed var(--ink-600);
+                border-radius: 6px;
+                padding: 20px;
+                text-align: center;
+                margin-bottom: 32px;
+            }
+            .otp-code {
+                font-size: 30px;
+                font-weight: bold;
+                color: #000;
+                letter-spacing: 4px;
+                margin: 0;
+            }
+            .footer {
+                background-color: var(--brand-700);
+                padding: 16px;
+                text-align: center;
+                font-size: 14px;
+                color: #fff;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <div class="header">
+                <h1>ThinkFeed</h1>
+            </div>
+            <div class="content">
+                <p>Hello <strong>{{ username }}</strong>,</p>
+                <p>
+                    Thank you for signing up! To complete your registration and
+                    verify your email address, please use the following One-Time
+                    Password (OTP):
+                </p>
+
+                <div class="otp-box">
+                    <pre class="otp-code">{{ otp_code }}</pre>
+                </div>
+
+                <p>
+                    This code will expire shortly. If you did not request this
+                    verification, please safely ignore this email.
+                </p>
+
+                <p>Welcome aboard,<br />The ThinkFeed Team</p>
+            </div>
+            <div class="footer">
+                &copy; {% now "Y" %} ThinkFeed. All rights reserved.
+            </div>
+        </div>
+    </body>
+</html>

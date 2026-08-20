@@ -1,0 +1,11 @@
+Hello {{ username }},
+
+Thank you for submitting a report on ThinkFeed. Our moderation team will review the reported item as soon as possible.
+
+Item ID: {{ item_id }}
+Reason: "{{ reason }}"
+
+If we require any further details, we will reach out to you.
+
+Thanks,
+The ThinkFeed Team

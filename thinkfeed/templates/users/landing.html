@@ -1,0 +1,904 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thinkfeed — Discover Research Without the Noise</title>
+    <meta name="description"
+        content="Thinkfeed curates 2.9M+ arXiv papers into a personalized research feed. Smart recommendations. Zero bias.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
+    <!-- Theme Initializer -->
+    <script>
+        (function () {
+            try {
+                const localTheme = localStorage.getItem('theme');
+                if (localTheme === 'dark' || (!localTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                }
+            } catch (e) { }
+        })();
+    </script>
+    <style>
+        .site-footer {
+            border-top: 1px solid var(--ink-200, #e2e8f0);
+            padding: 2.5rem 1rem;
+            margin-top: auto;
+            background: var(--bg);
+            text-align: center;
+        }
+
+        .site-footer .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .site-footer .footer-logo {
+            font-weight: 800;
+            font-size: 1.25rem;
+            color: var(--ink-900, #0f172a);
+            letter-spacing: -0.02em;
+        }
+
+        .site-footer .footer-logo span {
+            color: var(--brand-600, #059669);
+        }
+
+        .site-footer p {
+            font-size: 0.85rem;
+            color: var(--ink-500, #64748b);
+            font-weight: 500;
+        }
+
+        /* ── NProgress Top Bar ── */
+        #nprogress {
+            pointer-events: none;
+            position: fixed;
+            z-index: 99999;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        #nprogress.visible {
+            opacity: 1;
+        }
+
+        #nprogress .bar {
+            background: var(--brand-500, #10b981);
+            width: 0%;
+            height: 100%;
+            box-shadow: 0 0 10px var(--brand-500, #10b981), 0 0 5px var(--brand-500, #10b981);
+            transition: width 0.4s ease;
+        }
+
+        /* ── Button micro-interactions ── */
+        .pl-btn-primary,
+        .pl-btn-outline,
+        .pl-nav-cta {
+            transition: transform 0.1s ease, background 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease !important;
+        }
+
+        .pl-btn-primary:active,
+        .pl-nav-cta:active {
+            transform: scale(0.96);
+        }
+
+        .pl-btn-outline:active {
+            transform: scale(0.97);
+        }
+
+        .pl-btn-primary.loading,
+        .pl-nav-cta.loading {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        /* ── Scroll-reveal animations ── */
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.55s ease, transform 0.55s ease;
+        }
+
+        .reveal.in-view {
+            opacity: 1;
+            transform: none;
+        }
+
+        .reveal-delay-1 {
+            transition-delay: 0.1s;
+        }
+
+        .reveal-delay-2 {
+            transition-delay: 0.2s;
+        }
+
+        .reveal-delay-3 {
+            transition-delay: 0.3s;
+        }
+
+        .reveal-delay-4 {
+            transition-delay: 0.4s;
+        }
+
+        /* ── Stat counter animation ── */
+        @keyframes countUp {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        .pl-stat-num.animated {
+            animation: countUp 0.5s ease forwards;
+        }
+
+        /* ── Pricing toggle micro-interaction ── */
+        .pl-toggle-btn {
+            transition: background 0.2s ease, color 0.2s ease !important;
+        }
+
+        /* ── Nav link hover underline ── */
+        .pl-nav-link {
+            position: relative;
+        }
+
+        .pl-nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0%;
+            height: 2px;
+            background: var(--brand-600, #059669);
+            transition: width 0.2s ease;
+            border-radius: 2px;
+        }
+
+        .pl-nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* ── Feature card hover lift ── */
+        .pl-feat-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+        }
+
+        .pl-feat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px rgba(16, 185, 129, 0.12) !important;
+        }
+
+        /* ── Btn spinner ── */
+        @keyframes btn-spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .btn-spinner {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: btn-spin 0.7s linear infinite;
+            vertical-align: middle;
+            margin-left: 6px;
+        }
+
+        .pl-btn-outline .btn-spinner {
+            border-color: rgba(4, 120, 87, 0.3);
+            border-top-color: var(--brand-700);
+        }
+    </style>
+    <!-- Prefetch primary CTA destination for instant next-page load -->
+    <link rel="prefetch" href="{% url 'register' %}">
+    <link rel="prefetch" href="{% url 'login' %}">
+</head>
+
+<body class="pl-landing" style="margin:0; background:var(--bg);">
+    <!-- NProgress Top Bar -->
+    <div id="nprogress">
+        <div class="bar"></div>
+    </div>
+
+    <!-- ═══════════════ NAV ═══════════════ -->
+    <nav class="pl-nav" style="position:relative;">
+        <div class="pl-nav-inner">
+            <div class="pl-logo-tile">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 256 256"
+                    fill="currentColor">
+                    <path
+                        d="M224,48H152L136,16H56A16,16,0,0,0,40,32V224a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48Zm0,176H56V32h72.9L145,64H224Z" />
+                </svg>
+            </div>
+            <a href="#" class="pl-wordmark">Thinkfeed</a>
+
+            <!-- Desktop links -->
+            <div class="pl-nav-links desktop">
+                <a href="{% url 'feed' %}" class="pl-nav-link">Feed</a>
+                <a href="#features" class="pl-nav-link">Features</a>
+                {% if user.is_authenticated %}
+                <a href="{% url 'feed' %}" class="pl-nav-cta">Go to Feed &#8594;</a>
+                {% else %}
+                <a href="{% url 'login' %}" class="pl-nav-link" style="margin-left:.5rem;">Log in</a>
+                <a href="{% url 'register' %}" class="pl-nav-cta">Start feed &#8594;</a>
+                {% endif %}
+            </div>
+
+            <!-- Hamburger -->
+            <button class="pl-hamburger" id="plHamburger" aria-label="Menu">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round">
+                    <line x1="3" y1="6" x2="21" y2="6" />
+                    <line x1="3" y1="12" x2="21" y2="12" />
+                    <line x1="3" y1="18" x2="21" y2="18" />
+                </svg>
+            </button>
+        </div>
+
+        <!-- Mobile menu -->
+        <div class="pl-mobile-menu" id="plMobileMenu">
+            <a href="{% url 'feed' %}" class="pl-nav-link">Feed</a>
+            <a href="#features" class="pl-nav-link">Features</a>
+            {% if user.is_authenticated %}
+            <a href="{% url 'feed' %}" class="pl-btn-primary" style="margin-top:.5rem; justify-content:center;">Go to
+                Feed</a>
+            {% else %}
+            <a href="{% url 'login' %}" class="pl-nav-link">Log in</a>
+            <a href="{% url 'register' %}" class="pl-btn-primary"
+                style="margin-top:.5rem; justify-content:center;">Start feed</a>
+            {% endif %}
+        </div>
+    </nav>
+
+
+    <!-- ═══════════════ HERO ═══════════════ -->
+    <section class="pl-hero">
+        <div class="pl-hero-blob pl-hero-blob-1"></div>
+        <div class="pl-hero-blob pl-hero-blob-2"></div>
+
+        <div class="pl-hero-inner">
+            <div class="pl-badge">
+                <span class="pl-badge-chip">New</span>
+                Thinkfeed — AI-personalized research feed
+            </div>
+
+            <h1>
+                Discover research,<br>
+                not just <span class="pl-hero-accent">papers
+                    <svg viewBox="0 0 200 12" fill="none" height="12" aria-hidden="true">
+                        <path d="M4 8 Q50 2 100 7 Q150 12 196 6" stroke="var(--brand-500)" stroke-width="3.5"
+                            stroke-linecap="round" />
+                    </svg>
+                </span>
+            </h1>
+
+            <p class="pl-hero-sub">
+                Thinkfeed curates 2.9M+ arXiv papers into a personalized feed tailored to your interests. Smart
+                recommendations. Zero algorithmic bias.
+            </p>
+
+            <div class="pl-hero-btns">
+                <a href="{% url 'register' %}" class="pl-btn-primary">
+                    Start reading free
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                        viewBox="0 0 256 256">
+                        <path
+                            d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z" />
+                    </svg>
+                </a>
+                <a href="{% url 'login' %}" class="pl-btn-outline">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="var(--brand-700)"
+                        viewBox="0 0 256 256">
+                        <path
+                            d="M232,128A104,104,0,1,1,128,24,104.13,104.13,0,0,1,232,128Zm-112-8V80a8,8,0,0,0-16,0v40L81.17,96.38a8,8,0,0,0-11.17,11.24l40,40a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.17-11.24Z" />
+                    </svg>
+                    Sign in
+                </a>
+            </div>
+
+            <div class="pl-trust">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="var(--brand-600)"
+                    viewBox="0 0 256 256">
+                    <path
+                        d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.13,104.13,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z" />
+                </svg>
+                &nbsp;&middot;&nbsp; 2-minute setup
+            </div>
+
+
+        </div>
+    </section>
+
+
+
+
+
+    <!-- ═══════════════ STAT STRIP ═══════════════ -->
+    <section class="pl-stats reveal">
+        <div class="pl-stats-grid">
+            <div class="pl-stat-cell">
+                <div class="pl-stat-num">2.9M+</div>
+                <div class="pl-stat-label">Papers indexed from arXiv</div>
+            </div>
+            <div class="pl-stat-cell">
+                <div class="pl-stat-num">14</div>
+                <div class="pl-stat-label">Research domains covered</div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- ═══════════════ FEATURES ═══════════════ -->
+    <section class="pl-features" id="features">
+        <div class="pl-section-header reveal">
+            <div class="pl-pill-eyebrow">Why Thinkfeed</div>
+            <h2 class="pl-section-h2">Research software your whole team will love</h2>
+            <p class="pl-section-sub">From PhD students to research leads, Thinkfeed adapts to your reading habits and
+                surfaces what matters.</p>
+        </div>
+
+        <!-- Row 1 -->
+        <div class="pl-feat-row">
+            <div>
+                <div class="pl-feat-icon-tile">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor"
+                        viewBox="0 0 256 256">
+                        <path
+                            d="M229.66,218.34l-50.07-50.07a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.31ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z" />
+                    </svg>
+                </div>
+                <h3 class="pl-feat-h3">Find papers in one search</h3>
+                <p class="pl-feat-body">Type a topic, a question, or a concept. Thinkfeed surfaces the most relevant
+                    papers from 2.9M+ across every domain instantly.</p>
+                <ul class="pl-checklist">
+                    <li class="pl-check-item">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                            viewBox="0 0 256 256">
+                            <path
+                                d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.13,104.13,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z" />
+                        </svg>
+                        Full-text + semantic search
+                    </li>
+                    <li class="pl-check-item">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                            viewBox="0 0 256 256">
+                            <path
+                                d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.13,104.13,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z" />
+                        </svg>
+                        Filter by category, domain, and date
+                    </li>
+                    <li class="pl-check-item">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                            viewBox="0 0 256 256">
+                            <path
+                                d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.13,104.13,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z" />
+                        </svg>
+                        Search history and smart autocomplete
+                    </li>
+                </ul>
+                <a href="{% url 'register' %}" class="pl-feat-link">Start searching free &#8594;</a>
+            </div>
+            <div class="pl-feat-visual">
+                <div class="pl-feat-visual-inner">
+                    <div
+                        style="display:flex; align-items:center; gap:.5rem; padding:.5rem .75rem; background:var(--bg); border-radius:8px; border:1.5px solid var(--border); font-size:.8rem; color:var(--text); font-weight:500;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="var(--ink-400)"
+                            viewBox="0 0 256 256">
+                            <path
+                                d="M229.66,218.34l-50.07-50.07a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.31ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z" />
+                        </svg>
+                        transformer attention vision...
+                    </div>
+                    <div style="display:flex; flex-direction:column; gap:.5rem;">
+                        <div
+                            style="background:var(--bg); border-radius:8px; border:1px solid var(--border); padding:.75rem; display:flex; gap:.6rem; align-items:flex-start;">
+                            <div
+                                style="width:8px; height:8px; border-radius:50%; background:var(--brand-500); flex-shrink:0; margin-top:.25rem;">
+                            </div>
+                            <div>
+                                <div
+                                    style="height:10px; background:var(--ink-200); border-radius:4px; width:85%; margin-bottom:.35rem;">
+                                </div>
+                                <div style="height:10px; background:var(--ink-100); border-radius:4px; width:60%;">
+                                </div>
+                            </div>
+                        </div>
+                        <div
+                            style="background:var(--bg); border-radius:8px; border:1px solid var(--border); padding:.75rem; display:flex; gap:.6rem; align-items:flex-start;">
+                            <div
+                                style="width:8px; height:8px; border-radius:50%; background:var(--brand-500); flex-shrink:0; margin-top:.25rem;">
+                            </div>
+                            <div>
+                                <div
+                                    style="height:10px; background:var(--ink-200); border-radius:4px; width:75%; margin-bottom:.35rem;">
+                                </div>
+                                <div style="height:10px; background:var(--ink-100); border-radius:4px; width:50%;">
+                                </div>
+                            </div>
+                        </div>
+                        <div
+                            style="background:var(--bg); border-radius:8px; border:1px solid var(--border); padding:.75rem; display:flex; gap:.6rem; align-items:flex-start;">
+                            <div
+                                style="width:8px; height:8px; border-radius:50%; background:var(--brand-500); flex-shrink:0; margin-top:.25rem;">
+                            </div>
+                            <div>
+                                <div
+                                    style="height:10px; background:var(--ink-200); border-radius:4px; width:90%; margin-bottom:.35rem;">
+                                </div>
+                                <div style="height:10px; background:var(--ink-100); border-radius:4px; width:55%;">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 2 -->
+        <div class="pl-feat-row">
+            <div class="pl-feat-visual" style="order: -1 !important;">
+                <div class="pl-feat-visual-inner">
+                    <div
+                        style="font-size:.7rem; font-weight:700; color:var(--ink-500); text-transform:uppercase; letter-spacing:.06em; margin-bottom:.25rem;">
+                        Your profile interests</div>
+                    <div style="display:flex; flex-wrap:wrap; gap:.4rem;">
+                        <span
+                            style="padding:.2rem .6rem; background:var(--brand-50); color:var(--brand-700); border-radius:999px; font-size:.7rem; font-weight:600;">ML</span>
+                        <span
+                            style="padding:.2rem .6rem; background:var(--brand-50); color:var(--brand-700); border-radius:999px; font-size:.7rem; font-weight:600;">Transformers</span>
+                        <span
+                            style="padding:.2rem .6rem; background:var(--brand-50); color:var(--brand-700); border-radius:999px; font-size:.7rem; font-weight:600;">CV</span>
+                        <span
+                            style="padding:.2rem .6rem; background:var(--brand-50); color:var(--brand-700); border-radius:999px; font-size:.7rem; font-weight:600;">NLP</span>
+                        <span
+                            style="padding:.2rem .6rem; background:var(--brand-50); color:var(--brand-700); border-radius:999px; font-size:.7rem; font-weight:600;">RL</span>
+                        <span
+                            style="padding:.2rem .6rem; background:var(--brand-50); color:var(--brand-700); border-radius:999px; font-size:.7rem; font-weight:600;">Physics</span>
+                        <span
+                            style="padding:.2rem .6rem; background:var(--brand-50); color:var(--brand-700); border-radius:999px; font-size:.7rem; font-weight:600;">Math</span>
+                    </div>
+                    <div style="border-top:1px solid var(--border); padding-top:.75rem; margin-top:.25rem;">
+                        <div style="font-size:.7rem; font-weight:700; color:var(--ink-500); margin-bottom:.5rem;">Saved
+                            bookmarks</div>
+                        <div style="display:flex; flex-direction:column; gap:.4rem;">
+                            <div style="height:10px; background:var(--brand-100); border-radius:4px; width:90%;"></div>
+                            <div style="height:10px; background:var(--brand-100); border-radius:4px; width:70%;"></div>
+                            <div style="height:10px; background:var(--ink-200); border-radius:4px; width:80%;"></div>
+                        </div>
+                    </div>
+                    <div
+                        style="display:inline-flex; align-items:center; gap:.35rem; padding:.3rem .7rem; background:var(--brand-50); color:var(--brand-700); border-radius:999px; font-size:.7rem; font-weight:600; align-self:flex-start;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" fill="currentColor"
+                            viewBox="0 0 256 256">
+                            <path
+                                d="M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32Z" />
+                        </svg>
+                        128 papers saved
+                    </div>
+                </div>
+            </div>
+            <div>
+                <div class="pl-feat-icon-tile">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor"
+                        viewBox="0 0 256 256">
+                        <path
+                            d="M225.86,102.82c-3.77-3.94-7.67-8-9.14-11.57-1.36-3.27-1.44-8.69-1.52-13.94-.15-9.76-.31-20.82-8-28.51s-18.75-7.85-28.51-8c-5.25-.08-10.67-.16-13.94-1.52-3.56-1.47-7.63-5.37-11.57-9.14C146.11,23.54,138.64,16.76,128,16.76S109.89,23.54,103.82,30.14c-3.94,3.77-8,7.67-11.57,9.14-3.27,1.36-8.69,1.44-13.94,1.52C68.55,40.95,57.49,41.11,49.8,48.8S42,67.55,41.82,77.31c-.08,5.25-.16,10.67-1.52,13.94-1.47,3.56-5.37,7.63-9.14,11.57C24.54,109.89,17.76,117.36,17.76,128S24.54,146.11,31.16,152.18c3.77,3.94,7.67,8,9.14,11.57,1.36,3.27,1.44,8.69,1.52,13.94.15,9.76.31,20.82,8,28.51s18.75,7.85,28.51,8c5.25.08,10.67.16,13.94,1.52,3.56,1.47,7.63,5.37,11.57,9.14C109.89,232.46,117.36,239.24,128,239.24s18.11-6.78,24.18-13.38c3.94-3.77,8-7.67,11.57-9.14,3.27-1.36,8.69-1.44,13.94-1.52,9.76-.15,20.82-.31,28.51-8s7.85-18.75,8-28.51c.08-5.25.16-10.67,1.52-13.94,1.47-3.56,5.37-7.63,9.14-11.57C232.46,146.11,239.24,138.64,239.24,128S232.46,109.89,225.86,102.82Zm-52.58,40.84-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,182.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z" />
+                    </svg>
+                </div>
+                <h3 class="pl-feat-h3">Curated by your reading history</h3>
+                <p class="pl-feat-body">Every paper you like, save, or read trains your personal recommendation engine.
+                    The more you read, the smarter your feed gets.</p>
+                <ul class="pl-checklist">
+                    <li class="pl-check-item">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                            viewBox="0 0 256 256">
+                            <path
+                                d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.13,104.13,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z" />
+                        </svg>
+                        Collaborative filtering across 57k+ researchers
+                    </li>
+                    <li class="pl-check-item">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                            viewBox="0 0 256 256">
+                            <path
+                                d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.13,104.13,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z" />
+                        </svg>
+                        Like, save, and rate papers
+                    </li>
+                    <li class="pl-check-item">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                            viewBox="0 0 256 256">
+                            <path
+                                d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.13,104.13,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z" />
+                        </svg>
+                        Session mode for focused reading sprints
+                    </li>
+                </ul>
+                <a href="{% url 'register' %}" class="pl-feat-link">See your feed &#8594;</a>
+            </div>
+        </div>
+
+        <!-- 3-card grid -->
+        <div class="pl-feat-cards">
+            <div class="pl-feat-card">
+                <div class="pl-feat-icon-tile" style="margin-bottom:1rem;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor"
+                        viewBox="0 0 256 256">
+                        <path
+                            d="M200,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V40A16,16,0,0,0,200,24Zm0,192H56V40H200Z" />
+                    </svg>
+                </div>
+                <h4
+                    style="font-size:1rem; font-weight:700; color:var(--text); margin-bottom:.5rem; letter-spacing:-.01em;">
+                    Infinite Paper Feed</h4>
+                <p style="font-size:.87rem; color:var(--ink-600); line-height:1.6;">Scroll through an endlessly
+                    personalized
+                    feed of papers matched to your research profile.</p>
+            </div>
+            <div class="pl-feat-card">
+                <div class="pl-feat-icon-tile" style="margin-bottom:1rem;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor"
+                        viewBox="0 0 256 256">
+                        <path
+                            d="M192,24H64A16,16,0,0,0,48,40V216a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V40A16,16,0,0,0,192,24ZM64,216V40H192V216Z" />
+                    </svg>
+                </div>
+                <h4
+                    style="font-size:1rem; font-weight:700; color:var(--text); margin-bottom:.5rem; letter-spacing:-.01em;">
+                    Smart Bookmarks</h4>
+                <p style="font-size:.87rem; color:var(--ink-600); line-height:1.6;">Save papers to revisit later. Your
+                    library
+                    grows smarter, and feeds back into your recommendations.</p>
+            </div>
+            <div class="pl-feat-card">
+                <div class="pl-feat-icon-tile" style="margin-bottom:1rem;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor"
+                        viewBox="0 0 256 256">
+                        <path
+                            d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm40-96H136V88a8,8,0,0,0-16,0v48a8,8,0,0,0,8,8h40a8,8,0,0,0,0-16Z" />
+                    </svg>
+                </div>
+                <h4
+                    style="font-size:1rem; font-weight:700; color:var(--text); margin-bottom:.5rem; letter-spacing:-.01em;">
+                    Reading Sessions</h4>
+                <p style="font-size:.87rem; color:var(--ink-600); line-height:1.6;">Start a timed reading session
+                    focused on a
+                    topic. Thinkfeed keeps you on track and out of rabbit holes.</p>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- ═══════════════ HOW IT WORKS ═══════════════ -->
+    <section id="how-it-works" style="padding:6rem 1.5rem; background:var(--bg);">
+        <div class="pl-section-header reveal">
+            <div class="pl-pill-eyebrow">Get Started in Minutes</div>
+            <h2 class="pl-section-h2">Up and running in 3 steps</h2>
+            <p class="pl-section-sub">No setup required. No credit card. Just a sharper research feed from day one.</p>
+        </div>
+        <div
+            style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:2rem; max-width:900px; margin:3rem auto 0;">
+            <div class="reveal reveal-delay-1"
+                style="text-align:center; padding:2rem 1.5rem; background:var(--bg); border:1px solid var(--border); border-radius:16px; box-shadow:var(--shadow-card);">
+                <div
+                    style="width:48px; height:48px; border-radius:50%; background:var(--brand-600); color:#fff; font-size:1.3rem; font-weight:900; display:flex; align-items:center; justify-content:center; margin:0 auto 1rem;">
+                    1</div>
+                <h3 style="font-size:1.05rem; font-weight:800; color:var(--text); margin-bottom:.5rem;">Pick your
+                    interests</h3>
+                <p style="font-size:.9rem; color:var(--ink-500); line-height:1.6;">Choose from 14 research domains (ML,
+                    physics, biology&hellip;). Takes under a minute.</p>
+            </div>
+            <div class="reveal reveal-delay-2"
+                style="text-align:center; padding:2rem 1.5rem; background:var(--bg); border:1px solid var(--border); border-radius:16px; box-shadow:var(--shadow-card);">
+                <div
+                    style="width:48px; height:48px; border-radius:50%; background:var(--brand-600); color:#fff; font-size:1.3rem; font-weight:900; display:flex; align-items:center; justify-content:center; margin:0 auto 1rem;">
+                    2</div>
+                <h3 style="font-size:1.05rem; font-weight:800; color:var(--text); margin-bottom:.5rem;">Read your
+                    personalised feed</h3>
+                <p style="font-size:.9rem; color:var(--ink-500); line-height:1.6;">Thinkfeed surfaces the most relevant
+                    papers from 2.9M+ arXiv papers based on your profile.</p>
+            </div>
+            <div class="reveal reveal-delay-3"
+                style="text-align:center; padding:2rem 1.5rem; background:var(--bg); border:1px solid var(--border); border-radius:16px; box-shadow:var(--shadow-card);">
+                <div
+                    style="width:48px; height:48px; border-radius:50%; background:var(--brand-600); color:#fff; font-size:1.3rem; font-weight:900; display:flex; align-items:center; justify-content:center; margin:0 auto 1rem;">
+                    3</div>
+                <h3 style="font-size:1.05rem; font-weight:800; color:var(--text); margin-bottom:.5rem;">Like, save, and
+                    get smarter</h3>
+                <p style="font-size:.9rem; color:var(--ink-500); line-height:1.6;">Every paper you interact with trains
+                    your personal recommendation engine. The more you read, the smarter it gets.</p>
+            </div>
+        </div>
+    </section>
+
+
+
+
+    <!-- ═══════════════ FAQ ═══════════════ -->
+    <section id="faq" style="padding:6rem 1.5rem; background:var(--bg);">
+        <style>
+            .pl-faq-item {
+                border-bottom: 1px solid var(--border);
+                padding: 1.5rem 0;
+            }
+
+            .pl-faq-q {
+                font-weight: 700;
+                color: var(--text);
+                cursor: pointer;
+                list-style: none;
+                font-size: 1.1rem;
+            }
+
+            .pl-faq-q::-webkit-details-marker {
+                display: none;
+            }
+
+            .pl-faq-q::after {
+                content: '+';
+                float: right;
+                color: var(--ink-400);
+                font-weight: 400;
+            }
+
+            .pl-faq-item[open] .pl-faq-q::after {
+                content: '−';
+            }
+
+            .pl-faq-a {
+                color: var(--ink-600);
+                line-height: 1.7;
+                margin-top: 1rem;
+            }
+        </style>
+        <div class="pl-section-header reveal">
+            <div class="pl-pill-eyebrow">FAQ</div>
+            <h2 class="pl-section-h2">Common questions</h2>
+        </div>
+        <div class="pl-faq-list reveal" style="max-width:680px; margin:3rem auto 0;">
+            <details class="pl-faq-item">
+                <summary class="pl-faq-q">Is Thinkfeed free to use?</summary>
+                <div class="pl-faq-a">Yes &mdash; Thinkfeed is completely free to sign up and use. You get full access
+                    to the personalised paper feed, search, likes, and bookmarks with no credit card required.</div>
+            </details>
+            <details class="pl-faq-item">
+                <summary class="pl-faq-q">Where do the papers come from?</summary>
+                <div class="pl-faq-a">All papers are indexed from <strong>arXiv.org</strong>, the open-access preprint
+                    repository with over 2.9 million papers across physics, mathematics, computer science, quantitative
+                    biology, economics, and more.</div>
+            </details>
+            <details class="pl-faq-item">
+                <summary class="pl-faq-q">How does the personalisation work?</summary>
+                <div class="pl-faq-a">When you sign up, you select your research interests. Every paper you like, save,
+                    or view signals your preferences. Thinkfeed uses a collaborative filtering approach to surface
+                    papers other researchers with similar tastes have engaged with &mdash; and updates in real time as
+                    you interact.</div>
+            </details>
+            <details class="pl-faq-item">
+                <summary class="pl-faq-q">Can I change my interests later?</summary>
+                <div class="pl-faq-a">Absolutely. Head to your profile settings at any time to update your interest
+                    areas. Your feed will re-calibrate immediately to reflect the new selection.</div>
+            </details>
+            <details class="pl-faq-item">
+                <summary class="pl-faq-q">Is my reading data private?</summary>
+                <div class="pl-faq-a">Your interactions (likes, saves, views) are used solely to improve your own
+                    recommendations. We do not sell or share your personal data with third parties.</div>
+            </details>
+        </div>
+    </section>
+
+
+    <!-- ═══════════════ FINAL CTA ═══════════════ -->
+    <section
+        style="padding:7rem 1.5rem; text-align:center; background:var(--ink-50); border-top:1px solid var(--border);">
+        <div class="reveal" style="max-width:560px; margin:0 auto;">
+            <div class="pl-pill-eyebrow" style="margin-bottom:1.25rem;">Start today &mdash; it&rsquo;s free</div>
+            <h2
+                style="font-size:clamp(1.75rem, 4vw, 2.75rem); font-weight:900; color:var(--text); letter-spacing:-.03em; line-height:1.15; margin-bottom:1rem;">
+                Your smarter research feed is one click away</h2>
+            <p style="font-size:1.05rem; color:var(--ink-500); margin-bottom:1rem; line-height:1.65;">Just pick your
+                interests and start discovering research that matters to you.</p>
+            <a href="{% url 'register' %}" class="pl-btn-primary" style="font-size:1.1rem; padding:.9rem 2.25rem;">
+                Get started free
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256"
+                    aria-hidden="true">
+                    <path
+                        d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z" />
+                </svg>
+            </a>
+            <div
+                style="margin-top:1rem; font-size:.85rem; color:var(--ink-400); display:flex; align-items:center; justify-content:center; gap:.5rem;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="var(--brand-500)"
+                    viewBox="0 0 256 256" aria-hidden="true">
+                    <path
+                        d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.13,104.13,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z" />
+                </svg>
+                2-minute setup
+            </div>
+        </div>
+    </section>
+
+
+
+    <!-- ── Footer ── -->
+    <footer class="site-footer">
+        <div class="footer-content">
+            <div class="footer-logo">Think<span>Feed</span></div>
+            <p>&copy; 2026 ThinkFeed. All rights reserved.</p>
+        </div>
+    </footer>
+
+
+    <script>
+        // ── FAQ Accordion (using <details>) ──
+        document.querySelectorAll('.pl-faq-item').forEach(function (item) {
+            item.addEventListener('toggle', function () {
+                if (this.open) {
+                    // Close other open items
+                    document.querySelectorAll('.pl-faq-item[open]').forEach(function (other) {
+                        if (other !== item) other.removeAttribute('open');
+                    });
+                }
+            });
+        });
+
+        // ── NProgress Top Loader ──
+        const nprogress = document.getElementById('nprogress');
+        const npBar = nprogress.querySelector('.bar');
+
+        function startTopLoader() {
+            nprogress.classList.add('visible');
+            npBar.style.width = '20%';
+            setTimeout(() => { if (nprogress.classList.contains('visible')) npBar.style.width = '60%'; }, 200);
+            setTimeout(() => { if (nprogress.classList.contains('visible')) npBar.style.width = '85%'; }, 800);
+        }
+        function stopTopLoader() {
+            npBar.style.width = '100%';
+            setTimeout(() => {
+                nprogress.classList.remove('visible');
+                setTimeout(() => { npBar.style.width = '0%'; }, 200);
+            }, 200);
+        }
+        window.addEventListener('pageshow', stopTopLoader);
+
+        // Fire top loader on internal links (not anchors)
+        document.addEventListener('click', function (e) {
+            const a = e.target.closest('a[href]');
+            if (!a) return;
+            const href = a.getAttribute('href');
+            if (!href || href.startsWith('#') || href.startsWith('mailto:') || a.target === '_blank') return;
+            try {
+                const url = new URL(href, window.location.origin);
+                if (url.origin === window.location.origin) startTopLoader();
+            } catch (err) { }
+        });
+
+        // ── Button loading state on CTA clicks ──
+        document.querySelectorAll('.pl-btn-primary, .pl-nav-cta').forEach(function (btn) {
+            btn.addEventListener('click', function (e) {
+                const href = btn.getAttribute('href');
+                if (!href || href.startsWith('#')) return;
+                btn.classList.add('loading');
+                const spinner = document.createElement('span');
+                spinner.className = 'btn-spinner';
+                btn.appendChild(spinner);
+            });
+        });
+
+        // ── Scroll-reveal with IntersectionObserver ──
+        const revealObserver = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('in-view');
+                    revealObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+        document.querySelectorAll('.reveal').forEach(function (el) {
+            revealObserver.observe(el);
+        });
+
+        // Add reveal class to feature cards with staggered delays
+        document.querySelectorAll('.pl-feat-card').forEach(function (card, i) {
+            card.classList.add('reveal');
+            if (i % 3 === 1) card.classList.add('reveal-delay-1');
+            if (i % 3 === 2) card.classList.add('reveal-delay-2');
+            revealObserver.observe(card);
+        });
+
+        // Add reveal to feature rows
+        document.querySelectorAll('.pl-feat-row').forEach(function (row) {
+            row.classList.add('reveal');
+            revealObserver.observe(row);
+        });
+
+        // Hamburger toggle
+        document.getElementById('plHamburger').addEventListener('click', function () {
+            document.getElementById('plMobileMenu').classList.toggle('open');
+        });
+
+        // Pricing toggle
+        const prices = { monthly: { starter: '$0', pro: '$9', team: '$29' }, annual: { starter: '$0', pro: '$7', team: '$23' } };
+        function setPricing(period) {
+            document.getElementById('starterPrice').textContent = prices[period].starter;
+            document.getElementById('proPrice').textContent = prices[period].pro;
+            document.getElementById('teamPrice').textContent = prices[period].team;
+            document.getElementById('plToggleMonthly').classList.toggle('active', period === 'monthly');
+            document.getElementById('plToggleAnnual').classList.toggle('active', period === 'annual');
+            const periods = document.querySelectorAll('.pl-plan-period');
+            const label = period === 'annual' ? '/ month, billed annually' : '/ month, billed monthly';
+            periods[1].textContent = label;
+            periods[2].textContent = period === 'annual' ? '/ month, up to 10 seats (annual)' : '/ month, up to 10 seats';
+        }
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(function (a) {
+            a.addEventListener('click', function (e) {
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth' }); }
+            });
+        });
+    </script>
+    <script>
+        lucide.createIcons();
+        // Theme Toggle JS
+        (function () {
+            const toggleBtn = document.getElementById('themeToggleBtn');
+            const moonIcon = document.querySelector('.moon-icon');
+            const sunIcon = document.querySelector('.sun-icon');
+
+            function updateIcon() {
+                if (document.documentElement.getAttribute('data-theme') === 'dark') {
+                    moonIcon.style.display = 'none';
+                    sunIcon.style.display = 'block';
+                } else {
+                    moonIcon.style.display = 'block';
+                    sunIcon.style.display = 'none';
+                }
+            }
+
+            if (toggleBtn) {
+                updateIcon(); // set initial
+                toggleBtn.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    if (document.documentElement.getAttribute('data-theme') === 'dark') {
+                        document.documentElement.removeAttribute('data-theme');
+                        localStorage.setItem('theme', 'light');
+                    } else {
+                        document.documentElement.setAttribute('data-theme', 'dark');
+                        localStorage.setItem('theme', 'dark');
+                    }
+                    updateIcon();
+                });
+            }
+        })();
+    </script>
+</body>
+
+</html>

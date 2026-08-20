@@ -1,0 +1,11 @@
+Hello {{ username }},
+
+Thank you for registering at ThinkFeed!
+To complete your registration, please use the following One-Time Password (OTP):
+
+{{ otp_code }}
+
+If you didn't request this, you can safely ignore this email.
+
+Thanks,
+The ThinkFeed Team
